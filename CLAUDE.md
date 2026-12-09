@@ -1,0 +1,43 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A group project predicting whether a cassation appeal (skarga kasacyjna) against a judgment of a Polish voivodeship administrative court (WSA) will be granted by the Supreme Administrative Court (NSA), using the first-instance judgment as input. The data source is the public Hugging Face dataset `JuDDGES/pl-nsa`.
+
+The repository is currently a scaffold: the package contains only `config.py`. The data pipeline (download, WSA–NSA pairing, outcome label, frozen dataset) is still to be built. The project previously used SAOS common-court data; that work lives in the separate `saos-appeal-classifier` repository and is not part of this one.
+
+## Commands
+
+Everything runs through [uv](https://docs.astral.sh/uv/) (Python 3.12 only, `>=3.12,<3.13`).
+
+```bash
+uv sync                          # create .venv with runtime + dev dependencies
+uv run pre-commit install        # once per clone
+uv run pytest                    # all tests
+uv run pytest tests/test_config.py::test_data_dir_defaults_to_repo_data   # a single test
+uv run ruff check .              # lint (CI runs this)
+uv run ruff format --check .     # format check (CI runs this); drop --check to rewrite
+uv lock                          # after any dependency change; commit uv.lock
+```
+
+CI (`.github/workflows/checks.yml`) runs two jobs, `ruff` and `pytest`, with `uv sync --locked`, so a stale `uv.lock` fails the build.
+
+## Architecture and conventions
+
+- **Paths come from `src/nsa_cassation/config.py`, never from literals or the working directory.** `REPO_ROOT` is derived from the file location, so notebooks in `notebooks/` and commands run from the root resolve the same files. `DATA_DIR` defaults to `<repo>/data` and is overridden by the `DATA_DIR` environment variable. The values are computed at import time, which is why `tests/test_config.py` uses `importlib.reload` after changing the variable.
+- **Data tiers under `DATA_DIR`:** `raw/pl-nsa/` is the Hugging Face download and is write-once (re-download, never fix in place); `interim/` is derived and reproducible from raw; `processed/` holds frozen modelling datasets shared with the team outside git. Anything shared from `processed/` must be reproducible from `raw/` by a script in `src/nsa_cassation/` and carry a content hash in its name or a sidecar file.
+- **`data/README.md` is part of the pipeline contract:** every pipeline step that writes a new file adds a line saying which command writes it and what one row is. The README's "Data" section is updated at the same time.
+- **Outputs:** tables go to `results/` (`config.RESULTS_DIR`) as CSV or JSON together with the hash of the dataset they were computed on; generated figures go to `docs/img/` (`config.FIGURES_DIR`).
+- **Reusable code lives in the package; notebooks only import it.** Notebooks are named `NN_short_topic.ipynb`, and `nbstripout` strips their outputs on commit.
+- **Parsing code (docket numbers, label rules) needs tests**, with a case added for every new pattern.
+- **Dependencies stay minimal:** a runtime dependency is added only when a script needs it; development-only tools go in the `dev` dependency group.
+- Public functions get type hints and a one-line docstring. Ruff line length is 100.
+
+## Git workflow
+
+- `main` is protected: changes land through pull requests from short-lived branches named after what they do (`download-client`, `fix-date-parsing`), with no prefix. A pull request needs one approval and green checks.
+- Commit messages: English, imperative mood, first line under 72 characters, no `feat:` / `chore:` prefixes, a body only when the why is not obvious from the diff.
+- Never commit anything from `data/`. Pre-commit rejects files over 1 MB, but small data files are unwanted too.
+- If a pre-commit hook rewrites a file, stage it again and commit.
