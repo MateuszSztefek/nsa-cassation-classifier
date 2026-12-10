@@ -52,12 +52,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules.
 
 ```bash
 uv run nsa-download          # JuDDGES/pl-nsa at a pinned revision, 31 GB, into data/raw/pl-nsa
+uv run nsa-pairs             # NSA cassation judgment -> reviewed WSA judgment, with the outcome
 ```
 
 The download is verified against the checksums published by Hugging Face and
 can be resumed by running the command again. To keep the data on another drive,
 set `DATA_DIR` before running any command.
 
-The rest of the pipeline (WSA–NSA pairing, outcome label, frozen dataset) is
-being built. Each command is documented here and in
+The frozen modelling dataset is being built. Each command is documented here and in
 [data/README.md](data/README.md) when it lands.

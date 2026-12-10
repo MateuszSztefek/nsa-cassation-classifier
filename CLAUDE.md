@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A group project predicting whether a cassation appeal (skarga kasacyjna) against a judgment of a Polish voivodeship administrative court (WSA) will be granted by the Supreme Administrative Court (NSA), using the first-instance judgment as input. The data source is the public Hugging Face dataset `JuDDGES/pl-nsa`.
 
-The data pipeline is being built as `nsa-*` console commands (argparse, registered under `[project.scripts]`, one module each in `src/nsa_cassation/data/`). So far only `nsa-download` exists; WSA–NSA pairing, the outcome label and the frozen dataset are still to be built. The project previously used SAOS common-court data; that work lives in the separate `saos-appeal-classifier` repository and is not part of this one.
+The data pipeline is being built as `nsa-*` console commands (argparse, registered under `[project.scripts]`, one module each in `src/nsa_cassation/data/`). So far `nsa-download` and `nsa-pairs` exist (the latter also assigns the outcome label, using the pure rule modules `dockets.py` and `labels.py`); the frozen dataset is still to be built. The project previously used SAOS common-court data; that work lives in the separate `saos-appeal-classifier` repository and is not part of this one.
 
 ## Commands
 
@@ -29,6 +29,8 @@ CI (`.github/workflows/checks.yml`) runs two jobs, `ruff` and `pytest`, with `uv
 - **Paths come from `src/nsa_cassation/config.py`, never from literals or the working directory.** `REPO_ROOT` is derived from the file location, so notebooks in `notebooks/` and commands run from the root resolve the same files. `DATA_DIR` defaults to `<repo>/data` and is overridden by the `DATA_DIR` environment variable. The values are computed at import time, which is why `tests/test_config.py` uses `importlib.reload` after changing the variable.
 - **Data tiers under `DATA_DIR`:** `raw/pl-nsa/` is the Hugging Face download and is write-once (re-download, never fix in place); `interim/` is derived and reproducible from raw; `processed/` holds frozen modelling datasets shared with the team outside git. Anything shared from `processed/` must be reproducible from `raw/` by a script in `src/nsa_cassation/` and carry a content hash in its name or a sidecar file.
 - **`data/README.md` is part of the pipeline contract:** every pipeline step that writes a new file adds a line saying which command writes it and what one row is. The README's "Data" section is updated at the same time.
+- **Pipeline commands check their own output:** each command asserts the invariants of the file it writes (unique keys, date order, label defined only where it should be) and writes a record-flow table to `results/`, so a count that changes is visible in the diff.
+- **Tests run without the data.** `tests/` uses small hand-written frames; set or unset `DATA_DIR` must not change the result (see `tests/test_config.py`).
 - **Outputs:** tables go to `results/` (`config.RESULTS_DIR`) as CSV or JSON together with the hash of the dataset they were computed on; generated figures go to `docs/img/` (`config.FIGURES_DIR`).
 - **Reusable code lives in the package; notebooks only import it.** Notebooks are named `NN_short_topic.ipynb`, and `nbstripout` strips their outputs on commit.
 - **Parsing code (docket numbers, label rules) needs tests**, with a case added for every new pattern.

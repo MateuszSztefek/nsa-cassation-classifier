@@ -13,6 +13,7 @@ dependencies = [
 
 [project.scripts]
 nsa-download = "nsa_cassation.data.download:main"
+nsa-pairs = "nsa_cassation.data.pairs:main"
 
 [dependency-groups]
 dev = [

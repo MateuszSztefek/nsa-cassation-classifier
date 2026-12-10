@@ -3,9 +3,15 @@ import importlib
 from nsa_cassation import config
 
 
-def test_data_dir_defaults_to_repo_data():
-    assert config.DATA_DIR == (config.REPO_ROOT / "data").resolve()
-    assert (config.REPO_ROOT / "pyproject.toml").is_file()
+def test_data_dir_defaults_to_repo_data(monkeypatch):
+    monkeypatch.delenv("DATA_DIR", raising=False)
+    try:
+        reloaded = importlib.reload(config)
+        assert reloaded.DATA_DIR == (reloaded.REPO_ROOT / "data").resolve()
+        assert (reloaded.REPO_ROOT / "pyproject.toml").is_file()
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)
 
 
 def test_data_dir_follows_environment(monkeypatch, tmp_path):
