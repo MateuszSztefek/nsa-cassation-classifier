@@ -30,6 +30,7 @@ Run commands inside the environment with `uv run <command>`, or point your IDE a
 ```
 src/nsa_cassation/     importable package; reusable code goes here, not in notebooks
   config.py            data paths (override with the DATA_DIR environment variable)
+  data/                pipeline commands (nsa-download, ...)
 notebooks/             exploration, numbered 01_, 02_, ...; outputs are stripped on commit
 results/               tables (CSV / JSON) written by the package's commands
 docs/                  project documentation; docs/img/ holds generated figures
@@ -49,6 +50,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules.
 
 ## Data
 
-The data pipeline (download, WSA–NSA pairing, outcome label, frozen dataset) is
+```bash
+uv run nsa-download          # JuDDGES/pl-nsa at a pinned revision, 31 GB, into data/raw/pl-nsa
+```
+
+The download is verified against the checksums published by Hugging Face and
+can be resumed by running the command again. To keep the data on another drive,
+set `DATA_DIR` before running any command.
+
+The rest of the pipeline (WSA–NSA pairing, outcome label, frozen dataset) is
 being built. Each command is documented here and in
 [data/README.md](data/README.md) when it lands.

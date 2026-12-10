@@ -20,4 +20,6 @@ RESULTS_DIR = REPO_ROOT / "results"
 FIGURES_DIR = REPO_ROOT / "docs" / "img"
 
 HF_DATASET = "JuDDGES/pl-nsa"
+# Dataset commit of 2025-04-24, pinned so that everyone downloads the same files.
+HF_REVISION = "595f2301210eb513c392b437153aa2c5f6683240"
 NSA_RAW_DIR = RAW_DIR / "pl-nsa"

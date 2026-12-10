@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A group project predicting whether a cassation appeal (skarga kasacyjna) against a judgment of a Polish voivodeship administrative court (WSA) will be granted by the Supreme Administrative Court (NSA), using the first-instance judgment as input. The data source is the public Hugging Face dataset `JuDDGES/pl-nsa`.
 
-The repository is currently a scaffold: the package contains only `config.py`. The data pipeline (download, WSA–NSA pairing, outcome label, frozen dataset) is still to be built. The project previously used SAOS common-court data; that work lives in the separate `saos-appeal-classifier` repository and is not part of this one.
+The data pipeline is being built as `nsa-*` console commands (argparse, registered under `[project.scripts]`, one module each in `src/nsa_cassation/data/`). So far only `nsa-download` exists; WSA–NSA pairing, the outcome label and the frozen dataset are still to be built. The project previously used SAOS common-court data; that work lives in the separate `saos-appeal-classifier` repository and is not part of this one.
 
 ## Commands
 

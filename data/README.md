@@ -10,6 +10,19 @@ data/
   processed/    frozen modelling datasets, shared with the team via Google Drive
 ```
 
+## Files
+
+| Path | Written by | One row is |
+| --- | --- | --- |
+| `raw/pl-nsa/data/data_<n>.parquet` (46 files, 31.3 GB) | `nsa-download` | one judgment or order published by an administrative court (WSA or NSA) |
+| `raw/pl-nsa/README.md` | `nsa-download` | the dataset card at the pinned revision (not tabular) |
+| `raw/pl-nsa/_meta.json` | `nsa-download` | dataset revision, download time and, per parquet file, size, SHA-256 and row count (not tabular) |
+
+`nsa-download` fetches the revision pinned as `HF_REVISION` in
+`src/nsa_cassation/config.py`, checks every file against the SHA-256 published
+by Hugging Face and can be re-run to resume. It refuses to start without enough
+free disk space; `nsa-download --limit 1` fetches only the smallest file (52 MB).
+
 This file is extended with every pipeline step: each new file gets a line saying
 which command writes it and what one row is.
 
