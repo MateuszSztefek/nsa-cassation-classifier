@@ -25,3 +25,4 @@ HF_REVISION = "595f2301210eb513c392b437153aa2c5f6683240"
 NSA_RAW_DIR = RAW_DIR / "pl-nsa"
 
 PAIRS_PATH = INTERIM_DIR / "pairs.parquet"
+DATASET_NAME = "nsa-cassation"  # processed/<name>-<hash>.parquet and .json
