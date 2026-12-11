@@ -1,0 +1,344 @@
+"""Shared code for the exploratory notebooks over the frozen dataset.
+
+Notebooks stay thin: they load the dataset, call these functions and look at the
+output. Anything a second notebook would copy lives here instead.
+
+Typical start of a notebook::
+
+    from nsa_cassation import eda
+
+    df = eda.add_features(eda.load_dataset())   # metadata only, a few seconds
+    lab = eda.labelled(df)                      # rows with a binary label
+    eda.granted_by(lab, "nsa_chamber")
+
+The text columns (statement of reasons and so on) are several gigabytes in
+memory, so ``load_dataset`` leaves them out unless asked: pass ``text=True`` or
+name the columns you need.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+from matplotlib.figure import Figure
+
+from nsa_cassation import config
+
+TEXT_COLUMNS = ["wsa_thesis", "wsa_sentence", "wsa_reasons", "wsa_dissenting_opinion"]
+SPLITS = ["train", "validation", "test", "recent"]
+
+# Two categorical colours, checked for colour-blind separation and contrast on white.
+BLUE, ORANGE = "#2a78d6", "#eb6834"
+GRID, AXIS, INK_MUTED = "#e1e0d9", "#c3c2b7", "#666666"
+
+STYLE = {
+    "figure.dpi": 110,
+    "savefig.dpi": 160,
+    "savefig.bbox": "tight",
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.edgecolor": AXIS,
+    "axes.grid": True,
+    "axes.grid.axis": "y",
+    "grid.color": GRID,
+    "grid.linewidth": 0.8,
+    "axes.axisbelow": True,
+    "axes.titlelocation": "left",
+    "axes.titleweight": "bold",
+    "axes.labelcolor": INK_MUTED,
+    "xtick.color": INK_MUTED,
+    "ytick.color": INK_MUTED,
+    "legend.frameon": False,
+}
+# Applied on import, for every figure of the session. A temporary rc_context is
+# not an option: leaving it undoes the settings the notebook's inline backend
+# makes on first use, and later figures are then not displayed.
+plt.rcParams.update(STYLE)
+
+
+# --- loading -----------------------------------------------------------------
+
+
+def find_dataset(processed: Path | None = None) -> Path:
+    """Path of the frozen dataset; fails if there is none or more than one version."""
+    processed = processed or config.PROCESSED_DIR
+    found = sorted(processed.glob(f"{config.DATASET_NAME}-*.parquet"))
+    if not found:
+        raise FileNotFoundError(f"no {config.DATASET_NAME}-*.parquet in {processed}")
+    if len(found) > 1:
+        names = ", ".join(p.name for p in found)
+        raise RuntimeError(f"several dataset versions in {processed} ({names}); pass a path")
+    return found[0]
+
+
+def load_sidecar(path: Path | None = None) -> dict[str, Any]:
+    """The JSON sidecar of the dataset: hash, record flow, splits, columns."""
+    path = path or find_dataset()
+    return json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+
+
+def load_dataset(
+    path: Path | None = None, text: bool = False, columns: Iterable[str] | None = None
+) -> pd.DataFrame:
+    """Load the dataset, without the large text columns unless asked.
+
+    The dataset's SHA-256 is kept in ``df.attrs["sha256"]`` for ``save_table``
+    and ``save_figure``.
+    """
+    path = path or find_dataset()
+    if columns is None:
+        names = pq.read_schema(path).names
+        columns = names if text else [c for c in names if c not in TEXT_COLUMNS]
+    df = pd.read_parquet(path, columns=list(columns))
+    for column in ("wsa_date", "wsa_submission_date", "nsa_date"):
+        if column in df:
+            df[column] = pd.to_datetime(df[column])
+    if "split" in df:
+        df["split"] = pd.Categorical(df["split"], categories=SPLITS, ordered=True)
+    df.attrs["sha256"] = load_sidecar(path)["sha256"]
+    return df
+
+
+# --- derived columns ---------------------------------------------------------
+
+_CASE_CODE = re.compile(r"\d{3,4}")
+_COURT = re.compile(r"Wojewódzki Sąd Administracyjny")
+
+
+def case_code(case_type: Iterable[str] | None) -> str | None:
+    """Subject code of the first case-type entry, e.g. ``6115`` for property tax."""
+    if case_type is None or len(case_type) == 0:
+        return None
+    match = _CASE_CODE.match(case_type[0].strip())
+    return match.group() if match else None
+
+
+def complaint_dismissed(wsa_decision: str | None) -> bool | None:
+    """True if the WSA dismissed the complaint, False if it ruled otherwise."""
+    if not isinstance(wsa_decision, str) or not wsa_decision.strip():
+        return None
+    return wsa_decision.lstrip("* ").lower().startswith("oddalono skarg")
+
+
+def add_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Add columns that most analyses need; every one comes from ``wsa_*`` inputs.
+
+    ``wsa_year``, ``wsa_court_short``, ``wsa_case_code``, ``wsa_case_group``
+    (first two digits of the code), ``wsa_complaint_dismissed``,
+    ``wsa_days_in_court`` (filing to judgment), and, from the outcome side and
+    for description only, ``nsa_year`` and ``appeal_days`` (WSA to NSA judgment).
+    """
+    out = df.copy()
+    out["wsa_year"] = out["wsa_date"].dt.year
+    out["wsa_court_short"] = out["wsa_court"].str.replace(_COURT, "WSA", regex=True)
+    out["wsa_case_code"] = out["wsa_case_type"].map(case_code)
+    out["wsa_case_group"] = out["wsa_case_code"].str[:2]
+    out["wsa_complaint_dismissed"] = out["wsa_decision"].map(complaint_dismissed).astype("boolean")
+    out["wsa_days_in_court"] = (out["wsa_date"] - out["wsa_submission_date"]).dt.days
+    out["nsa_year"] = out["nsa_date"].dt.year
+    out["appeal_days"] = (out["nsa_date"] - out["wsa_date"]).dt.days
+    out.attrs = dict(df.attrs)
+    return out
+
+
+def labelled(df: pd.DataFrame) -> pd.DataFrame:
+    """Rows with a binary label (drops mixed outcomes)."""
+    out = df[df["label"].notna()].copy()
+    out["label"] = out["label"].astype("int8")
+    out.attrs = dict(df.attrs)
+    return out
+
+
+# --- tables ------------------------------------------------------------------
+
+
+def wilson_interval(granted: Any, n: Any, z: float = 1.96) -> tuple[Any, Any]:
+    """95% Wilson confidence interval for a share ``granted / n``."""
+    granted, n = np.asarray(granted, dtype=float), np.asarray(n, dtype=float)
+    share = granted / n
+    centre = (share + z**2 / (2 * n)) / (1 + z**2 / n)
+    half = z * np.sqrt(share * (1 - share) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
+    return centre - half, centre + half
+
+
+def _rates(groups: Any) -> pd.DataFrame:
+    table = groups["label"].agg(n="size", granted="sum")
+    table["share"] = table["granted"] / table["n"]
+    table["ci_low"], table["ci_high"] = wilson_interval(table["granted"], table["n"])
+    return table
+
+
+def overview(df: pd.DataFrame) -> pd.Series:
+    """Headline numbers of a (sub)set of the dataset."""
+    lab = df["label"].dropna()
+    return pd.Series(
+        {
+            "rows": len(df),
+            "with a binary label": len(lab),
+            "granted": int(lab.sum()),
+            "granted share": round(float(lab.mean()), 4) if len(lab) else None,
+            "WSA judgments from": df["wsa_date"].min().date(),
+            "WSA judgments to": df["wsa_date"].max().date(),
+            "NSA judgments to": df["nsa_date"].max().date(),
+        }
+    )
+
+
+def granted_by(
+    df: pd.DataFrame, by: str | list[str], min_n: int = 1, top: int | None = None
+) -> pd.DataFrame:
+    """Rows, granted appeals and granted share (with a 95% interval) per group.
+
+    Expects labelled rows. Groups smaller than ``min_n`` are dropped; ``top``
+    keeps the largest groups, otherwise the order of the group values is kept.
+    """
+    table = _rates(df.groupby(by, observed=True))
+    table = table[table["n"] >= min_n]
+    if top is not None:
+        table = table.sort_values("n", ascending=False).head(top)
+    return table
+
+
+def granted_by_quantile(df: pd.DataFrame, column: str, bins: int = 5) -> pd.DataFrame:
+    """Granted share across quantile bins of a numeric column."""
+    return _rates(df.groupby(pd.qcut(df[column], bins, duplicates="drop"), observed=True))
+
+
+def top_items(df: pd.DataFrame, column: str, top: int = 20) -> pd.DataFrame:
+    """For a list column (keywords, judges): rows mentioning each item and their granted share."""
+    rows: Counter[str] = Counter()
+    granted: Counter[str] = Counter()
+    for items, label in zip(df[column], df["label"], strict=True):
+        for item in set(items) if items is not None else ():
+            rows[item] += 1
+            granted[item] += int(label)
+    table = pd.DataFrame({"n": pd.Series(rows, dtype="int64")})
+    table["granted"] = pd.Series(granted, dtype="int64")
+    table = table.sort_values("n", ascending=False).head(top)
+    table["share"] = table["granted"] / table["n"]
+    table["ci_low"], table["ci_high"] = wilson_interval(table["granted"], table["n"])
+    table.index.name = column
+    return table
+
+
+def fill_rates(df: pd.DataFrame) -> pd.Series:
+    """Share of rows where each column has a value (empty strings and lists do not count)."""
+
+    def has_value(value: Any) -> bool:
+        if value is None:
+            return False
+        if isinstance(value, str | list | np.ndarray):
+            return len(value) > 0
+        return not pd.isna(value)
+
+    return pd.Series({c: df[c].map(has_value).mean() for c in df.columns}).round(4)
+
+
+# --- plots -------------------------------------------------------------------
+
+
+def _percent(value: float, _: Any = None) -> str:
+    return f"{value:.0%}"
+
+
+def plot_granted(table: pd.DataFrame, title: str, baseline: float | None = None) -> Figure:
+    """Horizontal bars of the granted share per group of a ``granted_by`` table.
+
+    Whiskers are 95% intervals; ``n`` is printed after each bar. ``baseline``
+    draws a reference line, usually the share over all rows.
+    """
+    t = table.iloc[::-1]
+    names = [" / ".join(map(str, i)) if isinstance(i, tuple) else str(i) for i in t.index]
+    fig, ax = plt.subplots(figsize=(8, 0.34 * len(t) + 1.3))
+    ax.barh(names, t["share"], color=BLUE, height=0.62)
+    errors = [t["share"] - t["ci_low"], t["ci_high"] - t["share"]]
+    ax.errorbar(t["share"], names, xerr=errors, fmt="none", ecolor="#191919", lw=1)
+    # One column of counts to the right of every bar and of the baseline.
+    edge = max(float(t["ci_high"].max()), baseline or 0.0)
+    for y, n in enumerate(t["n"]):
+        ax.text(edge * 1.03, y, f"n = {n:,}", va="center", fontsize=8, color=INK_MUTED)
+    if baseline is not None:
+        ax.axvline(baseline, color=ORANGE, lw=1.4, ls="--")
+        ax.set_title(f"dashed line: all rows, {baseline:.1%}", loc="right", fontsize=9)
+    ax.set_xlim(0, edge * 1.22)
+    ax.xaxis.set_major_formatter(_percent)
+    ax.grid(axis="x")
+    ax.grid(False, axis="y")
+    ax.set_title(title, pad=12)
+    ax.set_xlabel("share of cassation appeals granted")
+    fig.tight_layout()
+    return fig
+
+
+def plot_by_year(df: pd.DataFrame, title: str, year: str = "wsa_year") -> Figure:
+    """Two panels on a shared time axis: rows per year and granted share per year."""
+    t = granted_by(df, year)
+    fig, (top, bottom) = plt.subplots(2, 1, figsize=(8, 4.8), sharex=True)
+    top.bar(t.index, t["n"], color=BLUE, width=0.7)
+    top.set_title(title, pad=12)
+    top.set_ylabel("rows")
+    top.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f}")
+    bottom.fill_between(t.index, t["ci_low"], t["ci_high"], color=BLUE, alpha=0.18, lw=0)
+    bottom.plot(t.index, t["share"], color=BLUE, lw=2, marker="o", ms=4)
+    bottom.set_ylim(0, max(0.4, float(t["ci_high"].max()) * 1.1))
+    bottom.yaxis.set_major_formatter(_percent)
+    bottom.set_ylabel("granted share")
+    bottom.set_xlabel(year.replace("_", " "))
+    bottom.set_xticks(t.index[:: -(-len(t) // 11)])  # at most 11 labels
+    fig.tight_layout()
+    return fig
+
+
+def plot_distribution(df: pd.DataFrame, column: str, title: str, log: bool = True) -> Figure:
+    """Distribution of a numeric column for dismissed and for granted appeals.
+
+    Drawn as two outlined density curves on one axis, so neither hides the other.
+    """
+    values = df[column].astype(float)
+    values = values[values > 0] if log else values.dropna()
+    low, high = values.quantile([0.001, 0.999])
+    edges = np.geomspace(low, high, 60) if log else np.linspace(low, high, 60)
+    fig, ax = plt.subplots(figsize=(8, 3.4))
+    for label, name, color in ((0, "dismissed", BLUE), (1, "granted", ORANGE)):
+        part = values[df.loc[values.index, "label"] == label]
+        ax.hist(part, bins=edges, density=True, histtype="step", lw=2, color=color, label=name)
+    if log:
+        ax.set_xscale("log")
+        ax.xaxis.set_major_formatter(lambda v, _: f"{v:,.0f}")
+        ax.xaxis.set_minor_formatter(lambda v, _: f"{v:,.0f}" if str(v)[0] in "25" else "")
+    ax.legend()
+    ax.set_yticks([])
+    ax.grid(False)
+    ax.set_title(title, pad=12)
+    ax.set_xlabel(column.replace("_", " ") + (" (log scale)" if log else ""))
+    ax.set_ylabel("density")
+    fig.tight_layout()
+    return fig
+
+
+# --- saving ------------------------------------------------------------------
+
+
+def save_table(table: pd.DataFrame, name: str, sha256: str, results: Path | None = None) -> Path:
+    """Write a table to ``results/<name>.csv`` with the dataset hash it was computed on."""
+    path = (results or config.RESULTS_DIR) / f"{name}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    table.reset_index().assign(dataset_sha256=sha256).to_csv(path, index=False, lineterminator="\n")
+    return path
+
+
+def save_figure(fig: Figure, name: str, figures: Path | None = None) -> Path:
+    """Write a figure to ``docs/img/<name>.png``."""
+    path = (figures or config.FIGURES_DIR) / f"{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=160, bbox_inches="tight", facecolor="white")
+    return path

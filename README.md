@@ -30,11 +30,22 @@ Run commands inside the environment with `uv run <command>`, or point your IDE a
 ```
 src/nsa_cassation/     importable package; reusable code goes here, not in notebooks
   config.py            data paths (override with the DATA_DIR environment variable)
-  data/                pipeline commands (nsa-download, ...)
+  data/                pipeline commands (nsa-download, nsa-pairs, nsa-dataset)
+  eda.py               loading the frozen dataset, rate tables and plots for notebooks
 notebooks/             exploration, numbered 01_, 02_, ...; outputs are stripped on commit
 results/               tables (CSV / JSON) written by the package's commands
 docs/                  project documentation; docs/img/ holds generated figures
 data/                  raw and derived data, ignored by git (see data/README.md)
+```
+
+## Exploring the dataset
+
+With `nsa-cassation-<hash>.parquet` and its `.json` in `data/processed/` (built
+with the commands below or copied from the team's shared drive), start from
+`notebooks/01_eda_example.ipynb`:
+
+```bash
+uv run jupyter lab
 ```
 
 ## Tests
