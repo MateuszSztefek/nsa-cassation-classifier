@@ -83,6 +83,49 @@ DICTIONARY = {
     "split": ("judgment_date", "train, validation, test or recent, by the day of the WSA judgment"),
 }
 
+# Official annual statistics published by NSA at https://www.nsa.gov.pl/dokumenty/statystyki-nsa/
+# (files "2_skargi_kasacyjne_od_orzeczen_sadu_i_instancji_<year>_-_wg_wsa.xls", sheets IO/IF/IG).
+# Columns: (year, chamber, official_disposed, official_granted, official_dismissed).
+# "Merits" dispositions = granted + dismissed (excludes rejected / discontinued / other orders).
+OFFICIAL_NSA_CASSATION: list[tuple[int, str, int, int, int]] = [
+    (2018, "general", 6484, 1253, 5063),
+    (2018, "financial", 5880, 1223, 4194),
+    (2018, "commercial", 6533, 700, 3210),
+    (2019, "general", 6496, 1387, 4835),
+    (2019, "financial", 5666, 1206, 3998),
+    (2019, "commercial", 4213, 872, 2888),
+    (2020, "general", 5763, 1295, 4342),
+    (2020, "financial", 4223, 900, 2988),
+    (2020, "commercial", 2595, 482, 1859),
+    (2021, "general", 5399, 1199, 3860),
+    (2021, "financial", 4518, 1038, 3287),
+    (2021, "commercial", 2995, 608, 2142),
+    (2022, "general", 6546, 1434, 4882),
+    (2022, "financial", 5935, 1251, 4324),
+    (2022, "commercial", 3619, 583, 2553),
+    (2023, "general", 8432, 1798, 6347),
+    (2023, "financial", 6837, 1382, 4684),
+    (2023, "commercial", 5140, 760, 3895),
+    (2024, "general", 10856, 1869, 8036),
+    (2024, "financial", 5830, 1255, 4076),
+    (2024, "commercial", 4657, 756, 3412),
+]
+
+# Official annual WSA SA + SAB dispositions from https://www.nsa.gov.pl/dokumenty/statystyki-wsa/
+# (files "ruch_spraw_wsa_<year>.xls", sheet "za 12 miesiecy", row "Ogolem" for SA and SAB).
+# Columns: (year, sa_hearing, sa_incamera_judgment, sab_hearing, sab_incamera_judgment).
+# Hearing dispositions include a small share of orders, so their sum with in-camera judgments is
+# a close upper bound on the official count of first-instance WSA judgments.
+OFFICIAL_WSA_JUDGMENTS: list[tuple[int, int, int, int, int]] = [
+    (2018, 40637, 8666, 956, 2942),
+    (2019, 39316, 8182, 617, 4356),
+    (2020, 20436, 21995, 132, 4906),
+    (2021, 7261, 41579, 31, 7824),
+    (2022, 19277, 29587, 20, 7393),
+    (2023, 27752, 23925, 35, 4662),
+    (2024, 28409, 18646, 35, 5532),
+]
+
 # Reason a record drops out at each pairing status, and who makes the selection.
 PAIRING_STEPS = [
     (
@@ -313,6 +356,223 @@ def data_dictionary(sidecar: dict[str, Any]) -> pd.DataFrame:
     return table[["column", "role", "type", "source field", "missing", "meaning"]]
 
 
+def coverage_wsa(appeal_share: pd.DataFrame) -> pd.DataFrame:
+    """Compare first-instance WSA judgments in the source against official NSA statistics."""
+    by_year = appeal_share.set_index("year of the WSA judgment")["WSA judgments in the source"]
+    rows = []
+    for year, sa_hear, sa_in, sab_hear, sab_in in OFFICIAL_WSA_JUDGMENTS:
+        official = sa_hear + sa_in + sab_hear + sab_in
+        source = int(by_year.get(year, 0))
+        rows.append((year, official, source, source / official if official else float("nan")))
+    table = pd.DataFrame(
+        rows,
+        columns=[
+            "year",
+            "official WSA dispositions (SA + SAB)",
+            "WSA judgments in source",
+            "coverage",
+        ],
+    )
+    total_off = int(table["official WSA dispositions (SA + SAB)"].sum())
+    total_src = int(table["WSA judgments in source"].sum())
+    summary = pd.DataFrame(
+        [("2018–2024", total_off, total_src, total_src / total_off)],
+        columns=table.columns,
+    )
+    table["year"] = table["year"].astype(str)
+    return pd.concat([table, summary], ignore_index=True)
+
+
+def coverage_nsa(pairs: pd.DataFrame) -> pd.DataFrame:
+    """Compare NSA cassation judgments in the source against official statistics per chamber."""
+    df = pairs.copy()
+    df["nsa_year"] = pd.to_datetime(df["nsa_date"]).dt.year
+    merits = df[df["nsa_outcome"].isin(["dismissed", "granted", "mixed"])]
+    labelled = df[df["label"].notna()]
+    rows = []
+    for year, chamber, _disposed, off_granted, off_dismissed in OFFICIAL_NSA_CASSATION:
+        off_merits = off_granted + off_dismissed
+        part = merits[(merits["nsa_year"] == year) & (merits["nsa_chamber"] == chamber)]
+        lab = labelled[(labelled["nsa_year"] == year) & (labelled["nsa_chamber"] == chamber)]
+        src_merits = len(part)
+        src_granted_share = float(lab["label"].mean()) if len(lab) else float("nan")
+        rows.append(
+            (
+                str(year),
+                chamber,
+                off_merits,
+                src_merits,
+                src_merits / off_merits if off_merits else float("nan"),
+                off_granted / off_merits if off_merits else float("nan"),
+                src_granted_share,
+            )
+        )
+    table = pd.DataFrame(
+        rows,
+        columns=[
+            "year",
+            "chamber",
+            "official merits",
+            "source merits",
+            "coverage",
+            "official granted share",
+            "source granted share",
+        ],
+    )
+    years = {r[0] for r in OFFICIAL_NSA_CASSATION}
+    all_lab = labelled[labelled["nsa_year"].isin(years)]
+    tot_off_merits = sum(r[3] + r[4] for r in OFFICIAL_NSA_CASSATION)
+    tot_off_granted = sum(r[3] for r in OFFICIAL_NSA_CASSATION)
+    tot_src_merits = int(table["source merits"].sum())
+    tot_src_granted_share = float(all_lab["label"].mean()) if len(all_lab) else float("nan")
+    summary = pd.DataFrame(
+        [
+            (
+                "2018–2024",
+                "all",
+                tot_off_merits,
+                tot_src_merits,
+                tot_src_merits / tot_off_merits if tot_off_merits else float("nan"),
+                tot_off_granted / tot_off_merits if tot_off_merits else float("nan"),
+                tot_src_granted_share,
+            )
+        ],
+        columns=table.columns,
+    )
+    return pd.concat([table, summary], ignore_index=True)
+
+
+def no_wsa_link_breakdown(pairs: pd.DataFrame) -> pd.DataFrame:
+    """Break down NSA cassation judgments without a linked WSA judgment by period and chamber."""
+    unlinked = pairs[pairs["status"] == "no_wsa_link"].copy()
+    year = pd.to_datetime(unlinked["nsa_date"]).dt.year
+    unlinked["period"] = pd.cut(
+        year,
+        bins=[0, 2010, 2017, 2020, 9999],
+        labels=["2004–2010", "2011–2017", "2018–2020", "2021–2025"],
+    )
+    rows = []
+    for (period, chamber), part in unlinked.groupby(["period", "nsa_chamber"], observed=True):
+        lab = part["label"].dropna().astype(int)
+        rows.append(
+            (
+                str(period),
+                str(chamber),
+                len(part),
+                len(lab),
+                int(lab.sum()),
+                float(lab.mean()) if len(lab) else float("nan"),
+            )
+        )
+    all_lab = unlinked["label"].dropna().astype(int)
+    rows.append(
+        (
+            "all years",
+            "all",
+            len(unlinked),
+            len(all_lab),
+            int(all_lab.sum()),
+            float(all_lab.mean()) if len(all_lab) else float("nan"),
+        )
+    )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "period",
+            "chamber",
+            "judgments",
+            "with a binary label",
+            "granted",
+            "granted share",
+        ],
+    )
+
+
+def eda_chamber_decision(labelled: pd.DataFrame) -> pd.DataFrame:
+    """Granted share by NSA chamber and whether the WSA dismissed the complaint."""
+    table = eda.granted_by(labelled, ["nsa_chamber", "wsa_complaint_dismissed"]).reset_index()
+    table["wsa_complaint_dismissed"] = [
+        "complaint dismissed" if bool(v) else "complaint granted / other"
+        for v in table["wsa_complaint_dismissed"]
+    ]
+    return table.rename(
+        columns={
+            "nsa_chamber": "NSA chamber",
+            "wsa_complaint_dismissed": "WSA ruling",
+            "n": "rows",
+            "share": "granted share",
+        }
+    )[["NSA chamber", "WSA ruling", "rows", "granted", "granted share"]]
+
+
+def eda_court(labelled: pd.DataFrame) -> pd.DataFrame:
+    """Granted share by voivodeship administrative court, sorted descending."""
+    table = eda.granted_by(labelled, "wsa_court_short").sort_values("share", ascending=False)
+    return table.reset_index().rename(
+        columns={"wsa_court_short": "WSA court", "n": "rows", "share": "granted share"}
+    )[["WSA court", "rows", "granted", "granted share"]]
+
+
+def eda_case_code(labelled: pd.DataFrame, top: int = 10) -> pd.DataFrame:
+    """Granted share for the most frequent first-instance subject codes."""
+    table = eda.granted_by(labelled, "wsa_case_code", top=top).sort_values("share", ascending=False)
+    return table.reset_index().rename(
+        columns={"wsa_case_code": "subject code", "n": "rows", "share": "granted share"}
+    )[["subject code", "rows", "granted", "granted share"]]
+
+
+def eda_reasons_quantile(labelled: pd.DataFrame, bins: int = 5) -> pd.DataFrame:
+    """Granted share across quantile bins of statement-of-reasons character length."""
+    table = eda.granted_by_quantile(labelled, "wsa_reasons_chars", bins=bins).reset_index()
+    table["wsa_reasons_chars"] = [
+        f"{int(round(iv.left)):,}–{int(round(iv.right)):,}" for iv in table["wsa_reasons_chars"]
+    ]
+    return table.rename(
+        columns={
+            "wsa_reasons_chars": "reasons length (chars)",
+            "n": "rows",
+            "share": "granted share",
+        }
+    )[["reasons length (chars)", "rows", "granted", "granted share"]]
+
+
+def build_figures(dataset: pd.DataFrame, figures_dir: Path = config.FIGURES_DIR) -> list[Path]:
+    """Generate and save the figures referenced by the data report."""
+    import matplotlib.pyplot as plt
+
+    lab = eda.labelled(eda.add_features(dataset))
+    baseline = float(lab["label"].mean())
+    saved: list[Path] = []
+
+    fig = eda.plot_by_year(lab, "Labelled rows and granted share by year of the WSA judgment")
+    saved.append(eda.save_figure(fig, "eda-by-year", figures=figures_dir))
+    plt.close(fig)
+
+    by_ch_dec = eda.granted_by(lab, ["nsa_chamber", "wsa_complaint_dismissed"])
+    by_ch_dec.index = pd.Index(
+        [f"{ch} / {'WSA dismissed' if dis else 'WSA granted/other'}" for ch, dis in by_ch_dec.index]
+    )
+    by_ch_dec = by_ch_dec.sort_values("share", ascending=False)
+    fig = eda.plot_granted(
+        by_ch_dec, "Granted share by NSA chamber and WSA ruling", baseline=baseline
+    )
+    saved.append(eda.save_figure(fig, "eda-by-chamber-decision", figures=figures_dir))
+    plt.close(fig)
+
+    by_court = eda.granted_by(lab, "wsa_court_short").sort_values("share", ascending=False)
+    fig = eda.plot_granted(by_court, "Granted share by voivodeship court", baseline=baseline)
+    saved.append(eda.save_figure(fig, "eda-by-court", figures=figures_dir))
+    plt.close(fig)
+
+    fig = eda.plot_distribution(
+        lab, "wsa_reasons_chars", "Length of the WSA statement of reasons, by outcome"
+    )
+    saved.append(eda.save_figure(fig, "eda-reasons-length", figures=figures_dir))
+    plt.close(fig)
+
+    return saved
+
+
 # --- Markdown ----------------------------------------------------------------
 
 
@@ -320,7 +580,7 @@ def _cell(value: Any, column: str) -> str:
     if value is None or value is pd.NA or (isinstance(value, float) and pd.isna(value)):
         return ""
     if isinstance(value, float):
-        if "share" in column or column == "missing":
+        if "share" in column or "coverage" in column or column == "missing":
             return f"{value:.1%}"
         return f"{value:,.0f}"
     if isinstance(value, int) or hasattr(value, "is_integer"):
@@ -376,24 +636,32 @@ def build_tables(raw_dir: Path, pairs_path: Path, dataset_path: Path) -> dict[st
         raise RuntimeError("the dataset was built from another revision of the source")
     judgments, _ = read_source(raw_dir)
     pairs = pd.read_parquet(pairs_path)
-    columns = ["wsa_judgment_id", "wsa_repertory", "nsa_outcome", "label"]
-    dataset = eda.load_dataset(dataset_path, columns=columns)
+    dataset = eda.load_dataset(dataset_path)
+    lab = eda.labelled(eda.add_features(dataset))
     paired_ids = pairs.loc[pairs["status"] == "paired", "nsa_judgment_id"]
+    appeal_share = appeal_share_by_year(judgments, dataset)
     return {
         "source-scope": source_scope(judgments),
         "record-flow": record_flow(len(judgments), pairs, [tuple(s) for s in sidecar["flow"]]),
-        "appeal-share-by-year": appeal_share_by_year(judgments, dataset),
+        "appeal-share-by-year": appeal_share,
+        "coverage-wsa": coverage_wsa(appeal_share),
+        "coverage-nsa": coverage_nsa(pairs),
         "decision-effects": decision_effects(pairs, dataset),
         "pairing-check": pairing_check(pairs, read_sentences(raw_dir, paired_ids)),
         "outcomes": outcomes(pairs, dataset),
         "splits": splits(sidecar),
+        "eda-chamber-decision": eda_chamber_decision(lab),
+        "eda-court": eda_court(lab),
+        "eda-case-code": eda_case_code(lab),
+        "eda-reasons-quantile": eda_reasons_quantile(lab),
+        "no-wsa-link": no_wsa_link_breakdown(pairs),
         "data-dictionary": data_dictionary(sidecar),
     }
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="nsa-report", description="Generate the tables of the data report."
+        prog="nsa-report", description="Generate the tables and figures of the data report."
     )
     parser.add_argument(
         "--raw", type=Path, default=config.NSA_RAW_DIR, help="directory written by nsa-download"
@@ -405,6 +673,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--results", type=Path, default=config.RESULTS_DIR, help="directory for the CSV tables"
     )
+    parser.add_argument(
+        "--figures", type=Path, default=config.FIGURES_DIR, help="directory for the PNG figures"
+    )
+    parser.add_argument("--no-figures", action="store_true", help="skip generating PNG figures")
     parser.add_argument("--report", type=Path, default=REPORT_PATH, help="report file to update")
     return parser
 
@@ -427,6 +699,9 @@ def main(argv: list[str] | None = None) -> int:
             args.results / f"report-{name}.csv", index=False, lineterminator="\n"
         )
     log.info("wrote %d tables to %s", len(tables), args.results)
+    if not args.no_figures:
+        saved = build_figures(eda.load_dataset(dataset_path), figures_dir=args.figures)
+        log.info("wrote %d figures to %s", len(saved), args.figures)
     if args.report.exists():
         absent = update_report(args.report, tables)
         log.info("updated %s%s", args.report, f"; no markers for {absent}" if absent else "")
