@@ -1,0 +1,12 @@
+step,records,dropped,reason,selection by,dataset_sha256
+Records in the source,2254392,,,,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+"NSA cassation judgments (judgment of NSA, repertory OSK, FSK or GSK)",236030,2018362,"outside the question: rulings of other courts, orders, other kinds of NSA cases (WSA judgments return below as the reviewed side of a pair)",team,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+Lists a WSA judgment among its related rulings,230699,5331,no WSA judgment among the related rulings in the source,source,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+Lists exactly one WSA judgment,226215,4484,several WSA judgments listed (the case history); the one under review is not marked,team,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+The WSA judgment is in the source,226212,3,linked WSA judgment is not in the source,source,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+The WSA judgment is older than the NSA judgment,226204,8,dates contradict the order of instances,team,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+No conflicting NSA judgments on the same WSA judgment,224911,1293,several NSA judgments on one WSA judgment with different outcomes,team,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+One NSA judgment per WSA judgment,224874,37,further NSA judgments on one WSA judgment with the same outcome; the earliest is kept,team,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+NSA ruling decides the appeal on the merits,224575,299,"reopened or discontinued proceedings, rejected appeals, empty decision field",team,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+WSA judgment has a statement of reasons (rows of the dataset),220415,4160,no statement of reasons in the source; it is the main model input,team,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+of which with a binary label,217889,2526,mixed outcome; kept in the dataset without a label,team,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import re
+import warnings
 from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
@@ -69,15 +70,51 @@ plt.rcParams.update(STYLE)
 
 
 def find_dataset(processed: Path | None = None) -> Path:
-    """Path of the frozen dataset; fails if there is none or more than one version."""
+    """Path of the frozen dataset in ``processed``.
+
+    Prefers the version pinned as ``config.DATASET_VERSION``. Another version is
+    returned with a warning if it is the only one there, so that results are not
+    compared across versions by accident.
+    """
     processed = processed or config.PROCESSED_DIR
+    pinned = processed / f"{config.DATASET_NAME}-{config.DATASET_VERSION}.parquet"
+    if pinned.exists():
+        return pinned
     found = sorted(processed.glob(f"{config.DATASET_NAME}-*.parquet"))
     if not found:
-        raise FileNotFoundError(f"no {config.DATASET_NAME}-*.parquet in {processed}")
+        raise FileNotFoundError(
+            f"{pinned.name} not found in {processed}; copy it there together with its "
+            ".json file (see README) or build it with nsa-dataset"
+        )
     if len(found) > 1:
         names = ", ".join(p.name for p in found)
         raise RuntimeError(f"several dataset versions in {processed} ({names}); pass a path")
+    warnings.warn(
+        f"{found[0].name} is not the version pinned in config.py ({config.DATASET_VERSION}); "
+        "results will not be comparable with the rest of the team",
+        stacklevel=2,
+    )
     return found[0]
+
+
+def verify_dataset(path: Path | None = None) -> str:
+    """Check the dataset file against its sidecar and the pinned version.
+
+    Hashes the whole file (a few seconds) and returns its SHA-256; raises
+    ``RuntimeError`` if the file is damaged or is another version.
+    """
+    from nsa_cassation.data.download import sha256_of
+
+    path = path or find_dataset()
+    digest = sha256_of(path)
+    recorded = load_sidecar(path)["sha256"]
+    if digest != recorded:
+        raise RuntimeError(f"{path.name} is damaged: SHA-256 {digest}, sidecar says {recorded}")
+    if not digest.startswith(config.DATASET_VERSION):
+        raise RuntimeError(
+            f"{path.name} is intact but is not the pinned version {config.DATASET_VERSION}"
+        )
+    return digest
 
 
 def load_sidecar(path: Path | None = None) -> dict[str, Any]:

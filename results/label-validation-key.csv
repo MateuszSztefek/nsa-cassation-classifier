@@ -1,0 +1,301 @@
+sample_id,stratum,nsa_judgment_id,wsa_judgment_id,nsa_decision,nsa_outcome,dataset_sha256
+S001,mixed,/doc/777914BFB3,/doc/BF2EB4D648,Uchylono zaskarżony wyrok i przekazano sprawę WSA do ponownego rozpoznania 2.Oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S002,dismissed,/doc/B13F1AE594,/doc/2DD0ECBDE4,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S003,granted,/doc/9C06046A59,/doc/C1C06FDA88,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny | odstąpiono od zasądzenia zwrotu kosztów postępowania kasacyjnego,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S004,rare_text,/doc/E6F1F9BFB1,/doc/C712B83438,"Uchylono zaskarżony wyrok i stwierdzono, że organ dopuścił się bezczynności/przewlekłości, która nie miała miejsca z rażącym naruszeniem prawa",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S005,dismissed,/doc/03D56EC573,/doc/430880E4FB,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S006,granted,/doc/E8BADB589F,/doc/98F140FB78,Uchylono zaskarżony wyrok i decyzję II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S007,granted,/doc/100092FCDE,/doc/D1CC9EC25B,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S008,mixed,/doc/A8CC2559D0,/doc/D7786B42EB,"Uchylono zaskarżony wyrok w części i stwierdzono nieważność zaskarżonej uchwały w części, w pozostałej części skargę kasacyjną oddalono",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S009,mixed,/doc/DB84FC5E32,/doc/A7999C4A85,"Uchylono zaskarżony wyrok w części i stwierdzono, że bezczynność nie miała miejsca z rażącym naruszeniem prawa, w pozostałej części skargę kasacyjną oddalono",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S010,rare_text,/doc/B581210B2B,/doc/BE94084552,Uchylono zaskarżony wyrok i zaskarżoną decyzję oraz odrzucono skargę kasacyjną,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S011,dismissed,/doc/8492840E09,/doc/C07232138E,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S012,rare_text,/doc/64D516F7E9,/doc/1EC07AED09,"Uchylono zaskarżony wyrok i stwierdzono, że organ dopuścił się bezczynności, która nie miała miejsca z rażącym naruszeniem prawa, umorzono postępowanie",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S013,dismissed,/doc/E2ED94259E,/doc/2F8BF746BB,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S014,mixed,/doc/AA85753547,/doc/935BE7788E,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S015,granted,/doc/6BE9236417,/doc/8AE0B534E5,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S016,rare_text,/doc/669587AEB3,/doc/52D9FE2975,oddalono skargę kasacyjną i umorzono postępowanie,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S017,dismissed,/doc/7FE6605217,/doc/22E61B238E,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S018,rare_text,/doc/940286F37E,/doc/D959DD8B11,Uchylono zaskarżony wyrok i uchylono zaskarżoną interpretację w części,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S019,dismissed,/doc/049360C3EF,/doc/3A8E97C236,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S020,dismissed,/doc/41A538CD2B,/doc/396EB7AAA6,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S021,dismissed,/doc/B9A0937FC6,/doc/2B87D911CD,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S022,granted,/doc/77698C4713,/doc/4F193495F8,Uchylono zaskarżony wyrok i uchylono zaskarżone postanowienie,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S023,dismissed,/doc/AEF3F5D45A,/doc/387E86A495,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S024,granted,/doc/CB372B126A,/doc/C850FF2657,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S025,granted,/doc/601A847D7B,/doc/6E999E3846,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S026,granted,/doc/D2CAC8C57B,/doc/5BD894B628,"Uchylono zaskarżony wyrok i zobowiązano organ do załatwienia wniosku oraz stwierdzono, że bezczynność nie miała miejsca z rażącym naruszeniem prawa",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S027,dismissed,/doc/00F5E61F57,/doc/0E60E683E2,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S028,dismissed,/doc/7CD1E338C9,/doc/D9B83E0B6C,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S029,dismissed,/doc/0A23B71CA1,/doc/2AB556019B,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S030,dismissed,/doc/A711F9270C,/doc/092BE76053,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S031,granted,/doc/A934450669,/doc/8987FCF2E4,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny | Zasądzono zwrot kosztów postępowania,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S032,dismissed,/doc/CED5DD4981,/doc/B26D06B75C,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S033,granted,/doc/5314641109,/doc/1A9B7CBC4C,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S034,granted,/doc/AD788CBABE,/doc/475E7345DB,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S035,granted,/doc/17914A1636,/doc/30D38B44F9,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S036,granted,/doc/B11D2D7A84,/doc/83EEE5188C,Uchylono zaskarżony wyrok oraz decyzję organu II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S037,dismissed,/doc/6C3D821A0C,/doc/6ADAB4CEAE,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S038,mixed,/doc/B9B61F4F33,/doc/E0ED3D7851,Uchylono zaskarżony wyrok i przekazano sprawę WSA do ponownego rozpoznania 2.Oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S039,granted,/doc/72CFD27C96,/doc/25AF65A6DD,Uchylono zaskarżony wyrok oraz zaskarżone postanowienie i poprzedzające je postanowienie organu admininstracji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S040,rare_text,/doc/F2F651D93B,/doc/E09690F925,Oddalono skargę kasacyjną | odstąpiono od zasądzenia zwrotu kosztów postępowania kasacyjnego | Przyznano pełnomocnikowi wynagrodzenie z tytułu nieopłaconej pomocy prawnej,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S041,rare_text,/doc/B0CAF1EC80,/doc/20332DE9A5,"Uchylono zaskarżony wyrok w części i zobowiązano do załatwienia wniosku, w pozostałym zakresie skargę kasacyjną oddalono",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S042,mixed,/doc/57780A9D79,/doc/F307BA4EF3,Oddalono skargę kasacyjną w części | Uchylono zaskarżony wyrok w części i zasądzono zwrot kosztów postępowania,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S043,mixed,/doc/E63E3019D2,/doc/D5A9E3113B,Uchylono zaskarżony wyrok i przekazano sprawę WSA do ponownego rozpoznania 2.Oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S044,dismissed,/doc/4CE10F6282,/doc/14B81808DC,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S045,dismissed,/doc/CBD992E50D,/doc/05F79C3354,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S046,granted,/doc/7BAF4256FA,/doc/46F7C2B258,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S047,rare_text,/doc/2F431EA8F4,/doc/BDDF4A1EE4,Uchylono zaskarżony wyrok i zaskarżone postanowienie oraz umorzono postępowanie administracyjne,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S048,dismissed,/doc/E64A76337A,/doc/97242F104F,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S049,mixed,/doc/332DB8CC8F,/doc/D2ABFD3067,"Oddalono skargę kasacyjną w części, uchylono zaskarżony wyrok w części i w tym zakresie przekazano sprawę do ponownego rozpoznania",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S050,granted,/doc/72CBFC1176,/doc/4193935699,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S051,rare_text,/doc/8C7B244D86,/doc/9FD006EDAC,Uchylono zaskarżony wyrok i stwierdzono niezgodność z prawem zaskarżonego aktu,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S052,rare_text,/doc/CE11B01635,/doc/E48649B0A8,Uchylono zaskarżony wyrok w części oraz decyzję II instancji w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S053,granted,/doc/B2DF1EE5A7,/doc/9547E9E59A,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S054,granted,/doc/A4CE823E6A,/doc/CC2999DBB4,Uchylono zaskarżony wyrok oraz decyzję organu administracji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S055,mixed,/doc/20640B4CB2,/doc/4A39688A52,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S056,rare_text,/doc/38CA3F1184,/doc/AF7A735994,"Oddalono skargę kasacyjną w części, uchylono zaskarżony wyrok w części i zasądzono zwrot kosztów postępowania",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S057,dismissed,/doc/248532B165,/doc/CF35C85F5E,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S058,mixed,/doc/BD44331ECC,/doc/CEC2BFB54F,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S059,rare_text,/doc/64F94344E5,/doc/A4830F75B5,Uchylono zaskarżony wyrok | Uchylono akt nadzoru,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S060,rare_text,/doc/502FD23CC8,/doc/0BAF60BD10,Uchylono zaskarżony wyrok i uchylono zaskarżone postanowienie | Zasądzono zwrot kosztów postępowania,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S061,dismissed,/doc/7E0CF744F3,/doc/1F492F71E1,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S062,mixed,/doc/F770F191F9,/doc/A0DA7BE2A7,Uchylono zaskarżony wyrok w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S063,granted,/doc/9C7DF5F4BD,/doc/D959A5AF9D,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S064,dismissed,/doc/85850F90B4,/doc/B9E7650D2B,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S065,rare_text,/doc/ACB5FFD7B6,/doc/8B7D3DDCE3,Uchylono zaskarżony wyrok oraz decyzję organu II instancii,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S066,rare_text,/doc/D725B11FF0,/doc/F9B9FE1733,"oddalono skargę kasacyjną w części, uchylono zaskarżony wyrok w części i stwierdzono, że bezczynność nie miała miejsca z rażącym naruszeniem prawa",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S067,dismissed,/doc/419E537957,/doc/9633FF4D5B,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S068,granted,/doc/475761B293,/doc/9E2D6AE3DC,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S069,dismissed,/doc/3E12AE3A5D,/doc/14C7FF5298,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S070,granted,/doc/31BE421F7E,/doc/972E04B662,Uchylono zaskarżony wyrok oraz zaskarżone postanowienie i poprzedzającą je decyzję organu I instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S071,granted,/doc/E6790608A8,/doc/B725343E16,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S072,rare_text,/doc/769D39202D,/doc/0CD3D07800,Zasądzono zwrot kosztów postępowania | Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S073,dismissed,/doc/2485CE06A9,/doc/54ACDE87B9,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S074,granted,/doc/C0BE876E1B,/doc/E81D7AA659,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S075,dismissed,/doc/BA204BA9A1,/doc/5C2C12475D,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S076,granted,/doc/E512CA9FFE,/doc/44D3BBE0F8,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S077,granted,/doc/2338AF317F,/doc/8564F7110E,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S078,rare_text,/doc/885CC1F85A,/doc/65ADAA9827,Oddalono skargę kasacyjną | Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S079,dismissed,/doc/D857DFB2C6,/doc/D24DCE3C49,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S080,rare_text,/doc/010B987329,/doc/BEF16321EA,"uchylono zaskarżony wyrok, uchylono zaskarżone rozstrzygnięcie i przekazano sprawę organowi do ponownego rozpoznania",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S081,mixed,/doc/62121C4103,/doc/E6A0FBA111,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S082,granted,/doc/2DADCF689C,/doc/F3D4CE972E,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S083,dismissed,/doc/A4FD7C3010,/doc/4C01C73B11,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S084,dismissed,/doc/C4D228A105,/doc/81AECFFA46,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S085,dismissed,/doc/EBE3658065,/doc/1B74EFE9BC,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S086,rare_text,/doc/40F7D83002,/doc/1BD887EBF2,Uchylono zaskarżony wyrok w części i skargę w tym zakresie oddalono | Odstąpiono od zasądzenia zwrotu kosztów postępowania kasacyjnego,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S087,dismissed,/doc/36125D40EA,/doc/F808CE3E0F,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S088,dismissed,/doc/9796E693C3,/doc/6EDAF2DDB0,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S089,granted,/doc/4ACD2B94D0,/doc/93FA8FA51A,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S090,dismissed,/doc/07C2FE67A0,/doc/31C8D7F23A,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S091,mixed,/doc/ADE939271B,/doc/82E85A11BE,Uchylono zaskarżony wyrok w części i skargę w tym zakresie oddalono,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S092,dismissed,/doc/59B459EA24,/doc/474EFCE556,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S093,granted,/doc/A2967B6917,/doc/49EFBFA140,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S094,rare_text,/doc/08B1FB3FF6,/doc/492B24DA39,"Uchylono zaskarżony wyrok i stwierdzono, że zaskarżony akt został wydany z naruszeniem prawa",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S095,dismissed,/doc/CF13270948,/doc/38B8FE22B9,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S096,dismissed,/doc/37908D77BF,/doc/BED518193B,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S097,mixed,/doc/DAA2A8F76A,/doc/9D2D0BDE8B,Uchylono zaskarżony wyrok oraz decyzję I i II instancji | Oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S098,mixed,/doc/BFF43D94EB,/doc/D15D5273E4,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S099,granted,/doc/EC45EAF550,/doc/61EB7DFDF5,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S100,dismissed,/doc/42CB4D268C,/doc/A6D402F1F2,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S101,granted,/doc/1686C29031,/doc/57F360EDA3,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S102,mixed,/doc/701760B433,/doc/90F4E75475,Uchylono zaskarżony wyrok w części i oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S103,granted,/doc/42745ED3C3,/doc/047BB5695B,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S104,dismissed,/doc/5A814B230D,/doc/066240242E,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S105,dismissed,/doc/D773C0549D,/doc/4B1698CA31,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S106,mixed,/doc/C37074B4CB,/doc/194F5A3142,Uchylono zaskarżony wyrok w części i w tej części skargę oddalono,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S107,dismissed,/doc/1B85FF2178,/doc/6F14C54763,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S108,dismissed,/doc/04D98857F9,/doc/3D817E9AC9,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S109,dismissed,/doc/E72B0BD2A6,/doc/910F754358,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S110,granted,/doc/B7D60AC7B3,/doc/64CB4B57E6,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S111,granted,/doc/FBB288BCC2,/doc/EAF2C99C76,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S112,granted,/doc/24CCB27DED,/doc/26BACDED83,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S113,granted,/doc/A0E2F7D5CA,/doc/83D3369B57,Uchylono zaskarżony wyrok i zaskarżoną decyzję | Zasądzono zwrot kosztów postępowania,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S114,granted,/doc/FFA5D320B5,/doc/9357534E2F,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S115,granted,/doc/A969EC1CBD,/doc/7CDDF5A00E,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S116,granted,/doc/673F4820D6,/doc/2279E16F43,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S117,rare_text,/doc/C7DD5EC4A5,/doc/54C669A731,Oddalono skargę kasacyjną | Uchylono zaskarżony wyrok oraz oddalono skargę,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S118,rare_text,/doc/6437DAA4C7,/doc/E4E66E3644,Uchylono zaskarżony wyrok oraz stwierdzono nieważność postanowienia I i II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S119,granted,/doc/EAA480D468,/doc/BB5D59A5B4,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S120,mixed,/doc/E3FF690687,/doc/3A5CEF22A8,"Uchylono zaskarżony wyrok w części i w tej części skargę odrzucono, w pozostałym zakresie skargę kasacyjną oddalono",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S121,granted,/doc/6826FA7FAF,/doc/C42E59A496,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S122,granted,/doc/973F6705EE,/doc/16418A1A1E,Uchylono zaskarżone wyroki i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S123,rare_text,/doc/EE460A0DED,/doc/60DC764DBD,"Uchylono zaskarżony wyrok i stwierdzono, że zaskarżona decyzja została wydana z naruszeniem prawa",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S124,granted,/doc/B49A00FA7B,/doc/E2F13EAB51,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S125,mixed,/doc/C197724265,/doc/0F57BB792F,"Uchylono zaskarżony wyrok w części i w tej części skargę oddalono, w pozostałym zakresie skargę kasacyjną oddalono | Odstąpiono od zasądzenia zwrotu kosztów postępowania kasacyjnego",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S126,rare_text,/doc/0914A6AD87,/doc/B27A533FB6,Uchylono zaskarżony wyrok w części i uchylono decyzje I i II instancji,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S127,dismissed,/doc/5FB2BBEF3E,/doc/DB90DCEA04,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S128,dismissed,/doc/FFAF8EF027,/doc/03D49E5A7A,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S129,granted,/doc/09F6EA73ED,/doc/B977F4F08B,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S130,rare_text,/doc/D9115D1748,/doc/5389B35EE7,uchylono zaskarżony wyrok i decyzje I i II instancji | Umorzono postępowanie przed Naczelnym Sądem Administracyjnym,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S131,dismissed,/doc/96FF680C1C,/doc/066D7A22F5,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S132,dismissed,/doc/C2397AD6B2,/doc/3E603D3DB3,Oddalono skargę kasacyjną | Zasądzono zwrot kosztów postępowania,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S133,granted,/doc/6ACE2FDACD,/doc/62F1918D3A,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S134,dismissed,/doc/F0AC8A3FB6,/doc/32AB009C9D,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S135,rare_text,/doc/E6819576C0,/doc/40E0D79495,Uchylono zaskarżony wyrok w części i zobowiązano do załatwienia wniosku w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S136,granted,/doc/4940524C6B,/doc/F871A3BEBC,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S137,granted,/doc/74F0BB067F,/doc/F177209A6D,Uchylono zaskarżony wyrok i decyzję II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S138,granted,/doc/BB4E3966E1,/doc/01270742F7,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S139,granted,/doc/8A39514918,/doc/9BA757810F,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S140,rare_text,/doc/F6672F1626,/doc/93A51176AE,"Uchylono zaskarżony wyrok i stwierdzono, że organ dopuścił się przewlekłego prowadzenia postępowania | Stwierdzono, że przewlekłość nie miała miejsca z rażącym naruszeniem prawa",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S141,granted,/doc/B2FA818842,/doc/1CAB5DDB41,uchylono zaskarżony wyrok i interpretację indywidualną,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S142,dismissed,/doc/F01277251A,/doc/3A637E061F,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S143,granted,/doc/44FFEC8F9D,/doc/D179283B5E,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S144,mixed,/doc/F19FD2631C,/doc/4997E83951,Uchylono zaskarżony wyrok i przekazano sprawę WSA do ponownego rozpoznania 2.Oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S145,mixed,/doc/D7EBB62954,/doc/195576F27A,"Uchylono zaskarżony wyrok i zaskarżoną decyzję w części, w pozostałym zakresie skargę kasacyjną oddalono",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S146,granted,/doc/A6979A8A8F,/doc/E1B742DBD4,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S147,mixed,/doc/1A401F638D,/doc/F4BE62CF1B,"Uchylono zaskarżony wyrok w części i w tym zakresie oddalono skargę, w pozostałym zakresie odrzucono skargę kasacyjną",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S148,mixed,/doc/93CD3C4343,/doc/7877F62E08,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S149,granted,/doc/D9DBD9343C,/doc/DCEDE70875,Uchylono zaskarżony wyrok i umorzono postępowanie,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S150,mixed,/doc/30FA83B64C,/doc/2042423D11,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S151,dismissed,/doc/721AA6713D,/doc/5F6557D422,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S152,mixed,/doc/2071BAC28C,/doc/460A60529A,Uchylono zaskarżony wyrok w części i zobowiązano do załatwienia wniosku w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S153,rare_text,/doc/4A6CF59546,/doc/2FE67D16BB,Uchylono zaskarżony wyrok i zaskarżoną decyzję w części | Zasądzono zwrot kosztów postępowania,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S154,granted,/doc/0901568BD2,/doc/4677E0A77F,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S155,granted,/doc/9B3C91DC2C,/doc/A9C9859F77,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S156,mixed,/doc/0DCDB2F11C,/doc/1F3A47443A,"Uchylono zaskarżony wyrok w części i stwierdzono, że bezczynność miała miejsce z rażącym naruszeniem prawa oraz wymierzono organowi grzywnę",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S157,rare_text,/doc/F0934BFE9A,/doc/57D2DE4683,Uchylono zaskarżony wyrok i uchwały organów administracji I i II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S158,dismissed,/doc/A2FF07D570,/doc/28558BAA68,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S159,granted,/doc/F2118A9D0F,/doc/5320B44EDE,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S160,dismissed,/doc/B974055D14,/doc/19A24D349E,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S161,granted,/doc/EEB77FE8B0,/doc/BBF2C1BFF1,Uchylono zaskarżony wyrok oraz decyzję I i II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S162,dismissed,/doc/9B983FF3F9,/doc/6EA0D3345D,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S163,dismissed,/doc/7371CCAE96,/doc/437C591D6D,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S164,dismissed,/doc/AD3CCEC723,/doc/54A0269AC3,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S165,dismissed,/doc/AABB32D1C8,/doc/D12F97B672,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S166,granted,/doc/8A86841268,/doc/1289E53D1B,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S167,dismissed,/doc/A04680281D,/doc/7AC7A3A5A7,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S168,granted,/doc/EA27534E57,/doc/A10B73D6E5,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S169,dismissed,/doc/6EE8F2F23C,/doc/44136EBF9A,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S170,granted,/doc/7D909AACCE,/doc/BEEC8EB4B2,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S171,dismissed,/doc/4743B02CC9,/doc/3449B7CB61,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S172,rare_text,/doc/EDE7297114,/doc/FBD9F54F0B,Uchylono zaskarżony wyrok w części i zaskarżone postanowienie w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S173,dismissed,/doc/D77AFD805A,/doc/9517FEDF90,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S174,dismissed,/doc/24B310A491,/doc/C7B2720E7D,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S175,mixed,/doc/6BFF5464F7,/doc/8A2BC65899,"Oddala skargę kasacyjną, uchyla zaskarżony wyrok i oddala skargę",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S176,dismissed,/doc/F00F9AA3B7,/doc/F818CAB5FA,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S177,dismissed,/doc/B706AEA1B3,/doc/A4CD068853,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S178,rare_text,/doc/8B277B3AC7,/doc/81FD122E05,Uchylono zaskarżony wyrok w części i skargę w tym zakresie oddalono | Oddalono skargę kasacyjną | Uchylono zaskarżony wyrok w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S179,mixed,/doc/25F78EE4AB,/doc/0CFA273940,Uchylono zaskarżony wyrok w części i stwierdzono nieważność uchwały w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S180,mixed,/doc/8FB85BCC3C,/doc/14EE23D909,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S181,mixed,/doc/66BD079164,/doc/CD6D8B6504,Uchylono zaskarżony wyrok w części i przyznano sumę pieniężną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S182,dismissed,/doc/2375E0C689,/doc/177F063033,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S183,granted,/doc/8EF137321A,/doc/96D20BFFC4,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S184,granted,/doc/22ED14A2FF,/doc/B68D2D69A6,Uchylono zaskarżony wyrok i decyzję II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S185,dismissed,/doc/54CC0C779C,/doc/B4E29B375A,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S186,dismissed,/doc/6E9D9CEC30,/doc/78F167279A,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S187,dismissed,/doc/310A9FF51F,/doc/1D32212D24,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S188,dismissed,/doc/9DD1D0CD82,/doc/D7C134076C,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S189,granted,/doc/46A9C37434,/doc/2217104A35,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S190,granted,/doc/EFD89ED7D2,/doc/D24A28C22A,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S191,mixed,/doc/E0C1670266,/doc/C5DC2D2B7D,"Uchylono zaskarżony wyrok w części i stwierdzono nieważność zaskarżonej uchwały w części, w pozostałej części skargę kasacyjną oddalono",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S192,granted,/doc/9C984FDB44,/doc/6B1850B177,uchylono zaskarżony wyrok i interpretację indywidualną,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S193,mixed,/doc/5FC59136BA,/doc/927BD12D30,uchylono zaskrżony wyrok w części i oddalono skargę kasacyjną w pozostałym zakresie,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S194,granted,/doc/973E38C420,/doc/2D06E033C2,Uchylono zaskarżony wyrok i decyzję II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S195,granted,/doc/FFACDA9BC4,/doc/3BD7FE6AE7,Uchylono zaskarżony wyrok i decyzję II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S196,dismissed,/doc/4F368C5518,/doc/EE6445F268,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S197,mixed,/doc/C62D139A77,/doc/630607FAD9,Uchylono zaskarżony wyrok i przekazano sprawę WSA do ponownego rozpoznania 2.Oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S198,granted,/doc/37D9D9C761,/doc/4DCF68C6A0,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S199,dismissed,/doc/C4789C6A79,/doc/7EEA20B1E6,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S200,dismissed,/doc/D43ECB0FB5,/doc/E1882D3C33,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S201,granted,/doc/57C159ADBE,/doc/44F681CF73,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S202,mixed,/doc/D673834799,/doc/58808444DB,Uchylono zaskarżony wyrok i przekazano sprawę WSA do ponownego rozpoznania 2.Oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S203,dismissed,/doc/659617879F,/doc/ECDF57804D,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S204,dismissed,/doc/1740492A04,/doc/54DD01F979,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S205,granted,/doc/110C31FBCF,/doc/912403156E,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S206,granted,/doc/E72B238EF6,/doc/E4BC9087C1,Uchylono zaskarżony wyrok i decyzję II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S207,granted,/doc/4DE7B2F0BA,/doc/488698A486,Uchylono zaskarżony wyrok oraz decyzję I i II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S208,dismissed,/doc/244779C5D0,/doc/BB73FAC2D8,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S209,dismissed,/doc/3B84010D90,/doc/C6FBEE9C56,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S210,granted,/doc/797B95289E,/doc/91F66134E9,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S211,mixed,/doc/DBAFBECA51,/doc/7DA8E4A01B,Uchylono zaskarżony wyrok i oddalono skargę | Oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S212,dismissed,/doc/988C05BBCC,/doc/C87E9361CA,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S213,dismissed,/doc/D73969FEEB,/doc/32120B4AE5,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S214,dismissed,/doc/0C1EA99B8D,/doc/42D80740E1,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S215,rare_text,/doc/5D6B8EE482,/doc/8ACBD95FA4,Uchylono zaskarżony wyrok i oddalono skargę oraz oddalono skargę kasacyjną,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S216,granted,/doc/D19215E36D,/doc/79B9F26601,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S217,dismissed,/doc/4F822EA0BD,/doc/59E1A95CED,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S218,granted,/doc/672C41DBAD,/doc/865FC3DFCC,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S219,mixed,/doc/DD0E3527A8,/doc/C3FE4E97EA,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny | Zasądzono zwrot kosztów postępowania,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S220,dismissed,/doc/68C9E53D2F,/doc/FE0E01467C,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S221,rare_text,/doc/D12ACAF242,/doc/0C84E8CB2C,Uchylono zaskarżony wyrok w części oraz w takiej samej części uchylono decyzję I i II instancji,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S222,rare_text,/doc/93E0BCA1B8,/doc/7BB9AAB1FE,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny | Zasądzono zwrot kosztów postępowania,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S223,dismissed,/doc/652B437CC2,/doc/A60E190A1F,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S224,rare_text,/doc/7474103BF2,/doc/93D6AD016F,Uchylono zaskarżony wyrok i uchwały organów administracji I i II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S225,granted,/doc/6519AB4CE6,/doc/0E95442937,Uchylono zaskarżony wyrok oraz decyzję organu administracji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S226,mixed,/doc/100BDA14E7,/doc/BDE50CF215,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S227,dismissed,/doc/647E9EBD67,/doc/FD69BEC4BB,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S228,rare_text,/doc/BD4C758242,/doc/906E3D798B,"Uchylono zaskarżony wyrok i stwierdzono, że organ dopuścił się bezczynności, która nie miała miejsca z rażącym naruszeniem prawa, umorzono postępowanie sądowe",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S229,mixed,/doc/C01238B6FB,/doc/23714258F3,uchylono zaskrżony wyrok w części i oddalono skargę kasacyjną w pozostałym zakresie,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S230,dismissed,/doc/91A975D012,/doc/30A1586DD1,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S231,dismissed,/doc/7012933E26,/doc/34B8EFA68D,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S232,granted,/doc/FE0EFDB15D,/doc/3EB0113C51,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S233,rare_text,/doc/853462E4A4,/doc/E0720D2295,"Uchylono zaskarżony wyrok w części i stwierdzono nieważność zaskarżonej uchwały w części, w pozostałej części skargi kasacyjne oddalono",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S234,dismissed,/doc/9911B7F00F,/doc/20E0D2E51B,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S235,granted,/doc/642D8EEDC7,/doc/A4D47871A2,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S236,granted,/doc/369F3B3EA1,/doc/677FFBC86F,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S237,mixed,/doc/6562376B99,/doc/86506945ED,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S238,rare_text,/doc/D2842FDF1D,/doc/D3845D72D5,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny | Oddalono skargę kasacyjną | Zasądzono zwrot kosztów postępowania,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S239,mixed,/doc/B5D5189013,/doc/5456524D64,"Oddalono skargę kasacyjną w części, uchylono zaskarżony wyrok w części i w tym zakresie przekazano sprawę do ponownego rozpoznania",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S240,granted,/doc/86205C4645,/doc/0A73C9318B,Uchylono zaskarżony wyrok oraz zaskarżone postanowienie I i II instancji | Uchylono zaskarżone postanowienie,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S241,rare_text,/doc/43F4945C44,/doc/ACAEB544C6,"Uchylono zaskarżony wyrok, uchylono decyzję I i II instancji, umorzono postępowanie podatkowe",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S242,mixed,/doc/010490BE70,/doc/E0FC574FAC,Uchylono zaskarżony wyrok w części i uchylono decyzje I i II instancji,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S243,granted,/doc/CA3FC73D87,/doc/C62BBB9F46,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S244,mixed,/doc/3D189EA503,/doc/ED1A730A6C,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S245,granted,/doc/DABBEC8984,/doc/396409DC2F,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S246,rare_text,/doc/F99BBD4960,/doc/55D2E4FA7F,"Uchylono zaskarżony wyrok i stwierdzono, że zaskarżone zarządzenie zostało wydane z naruszeniem prawa",granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S247,granted,/doc/2FF8BB4F3F,/doc/9849430848,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S248,dismissed,/doc/B84615F0AB,/doc/AD25252FA9,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S249,granted,/doc/91E2B4CF6C,/doc/B92F1F51A6,Uchylono zaskarżony wyrok oraz decyzję organu II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S250,dismissed,/doc/AFD7B2BCD9,/doc/F1D1BCA234,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S251,rare_text,/doc/10B45D75D8,/doc/01F0B034C0,Uchylono zaskarżony wyrok w części oraz w takiej samej części uchylono decyzję I i II instancji,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S252,rare_text,/doc/265534CA0D,/doc/10BDFC494E,Uchylono zaskarżony wyrok w części i w tej części skargę oddalono | Oddalono skargę kasacyjną w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S253,granted,/doc/0CDA4B4047,/doc/8B009C920A,Uchylono zaskarżony wyrok oraz decyzję I i II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S254,rare_text,/doc/83DEC43D9D,/doc/5FCD321F96,Uchylono zaskarżony wyrok i oddalono skargę | odstąpiono od zasądzenia zwrotu kosztów postępowania kasacyjnego,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S255,dismissed,/doc/DBA36313B5,/doc/AC80EE4B31,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S256,rare_text,/doc/A61F24DE83,/doc/7A41410318,Oddalono skargę kasacyjną | Wystąpiono z sygnalizacją o poinformowaniu właściwych organów lub ich organów zwierzchnich o uchybieniach w toku postępowania administracyjnego,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S257,dismissed,/doc/005766CB03,/doc/15A69E13A6,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S258,granted,/doc/0E0FD0BE5C,/doc/B84736A709,Uchylono zaskarżony wyrok oraz oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S259,granted,/doc/9016A25DFA,/doc/1688EFB4D5,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S260,granted,/doc/3382F4F03E,/doc/BC2EB1C785,Uchylono zaskarżony wyrok i decyzję II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S261,granted,/doc/97B4604FA9,/doc/E2F21F22C5,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S262,dismissed,/doc/00556B382E,/doc/C0F825FF44,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S263,dismissed,/doc/91D7C0E6DE,/doc/37F8365A71,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S264,granted,/doc/365A496288,/doc/09A35E30AF,Uchylono zaskarżony wyrok oraz decyzję I i II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S265,granted,/doc/9428E2A18B,/doc/67BF3BE3AF,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S266,mixed,/doc/D66A033224,/doc/694502C35F,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S267,granted,/doc/0CAD3CEB67,/doc/512C76B60A,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S268,dismissed,/doc/8E7212ADC9,/doc/A9DAF646BA,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S269,granted,/doc/1CEE568784,/doc/EAE97319B2,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S270,granted,/doc/60E3ED5003,/doc/4B58D81507,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S271,mixed,/doc/25622A2A7A,/doc/24D283EC3B,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S272,mixed,/doc/CB3688F77B,/doc/03F4A7F39B,Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S273,rare_text,/doc/EB9F95BD77,/doc/5CB1162570,Uchylono zaskarżony wyrok i stwierdzono niezgodność z prawem zaskarżonej uchwały,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S274,mixed,/doc/78B18769FC,/doc/65214D8414,uchylono zaskrżony wyrok w części i oddalono skargę kasacyjną w pozostałym zakresie,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S275,rare_text,/doc/7A9DEFECCE,/doc/CE8C4C4723,Uchylono zaskarżony wyrok i oddalono skargę | odstąpiono od zasądzenia zwrotu kosztów postępowania kasacyjnego,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S276,dismissed,/doc/7F011A8274,/doc/210AD9DE00,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S277,rare_text,/doc/EDB086B705,/doc/27D4A25D10,Uchylono zaskarżony wyrok oraz rozkaz personalny I i II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S278,dismissed,/doc/671A908BBB,/doc/772E0B3328,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S279,mixed,/doc/A10BF6C313,/doc/4E85ED3AD6,"Oddalono skargę kasacyjną w części, uchylono zaskarżony wyrok w części",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S280,dismissed,/doc/473B465807,/doc/58EC4D11F2,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S281,mixed,/doc/FF20F77CCD,/doc/B28A3CE2EC,"Oddalono skargę kasacyjną w części, uchylono zaskarżony wyrok w części",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S282,granted,/doc/1A188F1A10,/doc/D7B9566299,Uchylono zaskarżony wyrok,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S283,dismissed,/doc/C8CB5F73E1,/doc/F0DFEE883F,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S284,rare_text,/doc/01113E5252,/doc/4EF9FDC92C,Uchylono zaskarżony wyrok w części oraz decyzję II instancji w części,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S285,granted,/doc/DDE03C03BD,/doc/FED2AE5B33,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S286,granted,/doc/00919827A3,/doc/1B1F234210,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S287,dismissed,/doc/E2490D858E,/doc/8CAB3957F9,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S288,granted,/doc/4A8CEA1AD3,/doc/7903C2DAD2,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S289,mixed,/doc/B0ED106740,/doc/90F64E708B,Uchylono zaskarżony wyrok w części i odrzucono skargę,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S290,granted,/doc/3BD04C722E,/doc/EFAA04FE04,Uchylono zaskarżony wyrok i decyzję II instancji,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S291,rare_text,/doc/51EA991C5B,/doc/EFEE8DB922,uchylono zaskarżony wyrok w części i w tym zakresie umorzono postępowanie w pozostałej części oddalono skargę,mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S292,dismissed,/doc/4DA254A270,/doc/9138F42CE2,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S293,dismissed,/doc/F3C5BDA29D,/doc/F248DB72C8,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S294,dismissed,/doc/6587A64690,/doc/DD4C21F838,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S295,dismissed,/doc/79A018260E,/doc/355AAA724E,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S296,dismissed,/doc/5F6C3BE051,/doc/008A3CEF6E,Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S297,mixed,/doc/AE6628255C,/doc/D4DDA776B8,"Uchylono zaskarżony wyrok w części i przekazano sprawę do ponownego rozpoznania,w pozostałym zakresie skargę kasacyjną oddalono",mixed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S298,granted,/doc/EB9730CC42,/doc/8F5855ECCD,Uchylono zaskarżony wyrok i przekazano sprawę do ponownego rozpoznania przez Wojewódzki Sąd Administracyjny,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S299,rare_text,/doc/8B43830B13,/doc/F93DA51135,Sprostowano omyłkę | Oddalono skargę kasacyjną,dismissed,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+S300,granted,/doc/C36AD638BE,/doc/5A55B5C8D3,Uchylono zaskarżony wyrok i oddalono skargę,granted,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141

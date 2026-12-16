@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A group project predicting whether a cassation appeal (skarga kasacyjna) against a judgment of a Polish voivodeship administrative court (WSA) will be granted by the Supreme Administrative Court (NSA), using the first-instance judgment as input. The data source is the public Hugging Face dataset `JuDDGES/pl-nsa`.
 
-The data pipeline is being built as `nsa-*` console commands (argparse, registered under `[project.scripts]`, one module each in `src/nsa_cassation/data/`). The chain is `nsa-download` → `nsa-pairs` (pairs each NSA cassation judgment with the WSA judgment it reviews and assigns the outcome label, using the pure rule modules `dockets.py` and `labels.py`) → `nsa-dataset` (attaches WSA text and metadata, writes the frozen, hash-named parquet with a JSON sidecar). The project previously used SAOS common-court data; that work lives in the separate `saos-appeal-classifier` repository and is not part of this one.
+The data pipeline is being built as `nsa-*` console commands (argparse, registered under `[project.scripts]`, one module each in `src/nsa_cassation/data/`). The chain is `nsa-download` → `nsa-pairs` (pairs each NSA cassation judgment with the WSA judgment it reviews and assigns the outcome label, using the pure rule modules `dockets.py` and `labels.py`) → `nsa-dataset` (attaches WSA text and metadata, writes the frozen, hash-named parquet with a JSON sidecar). `nsa-label-sample` draws and scores the blind sample for manual label validation. `nsa-report` (`src/nsa_cassation/report.py`) computes the tables of `docs/data-report.md`, writes them to `results/report-*.csv` and replaces the blocks between `<!-- BEGIN table:name -->` / `<!-- END table:name -->` markers in the report; those blocks are never edited by hand, and after any pipeline change the command is rerun and the diff reviewed. `docs/plan.md` says what is done and what is left. The project previously used SAOS common-court data; that work lives in the separate `saos-appeal-classifier` repository and is not part of this one.
 
 ## Commands
 
@@ -20,6 +20,7 @@ uv run pytest tests/test_config.py::test_data_dir_defaults_to_repo_data   # a si
 uv run ruff check .              # lint (CI runs this)
 uv run ruff format --check .     # format check (CI runs this); drop --check to rewrite
 uv lock                          # after any dependency change; commit uv.lock
+uv run nsa-dataset --verify      # check the dataset copy against the pinned version
 ```
 
 CI (`.github/workflows/checks.yml`) runs two jobs, `ruff` and `pytest`, with `uv sync --locked`, so a stale `uv.lock` fails the build.
@@ -31,6 +32,8 @@ CI (`.github/workflows/checks.yml`) runs two jobs, `ruff` and `pytest`, with `uv
 - **`data/README.md` is part of the pipeline contract:** every pipeline step that writes a new file adds a line saying which command writes it and what one row is. The README's "Data" section is updated at the same time.
 - **Pipeline commands check their own output:** each command asserts the invariants of the file it writes (unique keys, date order, label defined only where it should be) and writes a record-flow table to `results/`, so a count that changes is visible in the diff.
 - **Tests run without the data.** `tests/` uses small hand-written frames; set or unset `DATA_DIR` must not change the result (see `tests/test_config.py`).
+- **The dataset version is pinned** as `DATASET_VERSION` in `config.py` (first 12 hex digits of the file's SHA-256). `eda.find_dataset` prefers it and warns about any other; a rebuild that yields a new hash must update the pin, `docs/decisions.md` and the tables in `results/` together.
+- **`docs/decisions.md` records every data decision with its reason, cost and numbers.** A change to pairing, label rules, filters, columns or the split updates that file in the same change, including the counts it quotes.
 - **Leakage rule for the dataset:** model inputs are `wsa_*` columns only. `nsa_*` columns are outcome-side and never inputs, and the source fields `finality` and `related_docket_numbers` of a WSA record are filled in after the appeal, so they must not be added to the dataset. `split` is temporal by WSA judgment date; do not add random folds.
 - **Outputs:** tables go to `results/` (`config.RESULTS_DIR`) as CSV or JSON together with the hash of the dataset they were computed on; generated figures go to `docs/img/` (`config.FIGURES_DIR`).
 - **`src/nsa_cassation/eda.py` is the notebooks' toolbox** (`load_dataset`, `add_features`, `labelled`, `granted_by`, plots, `save_table` / `save_figure`); `notebooks/01_eda_example.ipynb` shows the pattern. `load_dataset` skips the multi-gigabyte text columns unless asked. The plot style is applied with `plt.rcParams.update` at import on purpose: wrapping plots in `plt.rc_context` stops figures from showing in notebooks. To check a notebook, execute it into a scratch directory with `uv run jupyter nbconvert --to notebook --execute <nb> --output-dir <dir>`; committed notebooks carry no outputs.

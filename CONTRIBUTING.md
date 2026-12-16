@@ -33,8 +33,37 @@
 
 - Never commit anything from `data/`. The pre-commit hook rejects files over 1 MB
   as a safety net, but small data files are not welcome either.
+- Data lives in `data/` by default. To keep it elsewhere, set the `DATA_DIR`
+  environment variable; never write a path to your own disk into code or notebooks,
+  use the constants in `src/nsa_cassation/config.py`.
+- Everyone works on the dataset version pinned as `DATASET_VERSION` in
+  `config.py`. Check your copy with `uv run nsa-dataset --verify` and quote the
+  hash with every number you report.
 - Experiment results go to `results/` as CSV or JSON together with the hash of
   the dataset they were computed on, so a table in a pull request can be reproduced.
+  In a notebook, `eda.save_table` and `eda.save_figure` do this.
+- Model inputs are the `wsa_*` columns only. The `nsa_*` columns describe the
+  appeal ruling and would leak the outcome.
+
+## Changing the pipeline
+
+- A change to pairing, label rules, filters, columns or the split changes the
+  dataset. In the same pull request: rebuild it, update `DATASET_VERSION`,
+  update [docs/decisions.md](docs/decisions.md) including the numbers it quotes,
+  commit the regenerated tables in `results/`, and share the new files.
+- Pipeline commands check their own output with assertions. A failing assertion
+  is a bug to fix, not a check to remove.
+- A new file written by a command gets a line in [data/README.md](data/README.md).
+
+## The report
+
+- Text goes into [docs/data-report.md](docs/data-report.md). Tables between
+  `BEGIN table` and `END table` markers are written by `uv run nsa-report`; never
+  edit them by hand. A new table is a function in `src/nsa_cassation/report.py`
+  plus a pair of markers in the report.
+- Figures are saved with `eda.save_figure` to `docs/img/` and linked from the text.
+- Write for a reader who knows neither this repository nor the course: define
+  every term, and give the source file of every number.
 
 ## Notebooks
 

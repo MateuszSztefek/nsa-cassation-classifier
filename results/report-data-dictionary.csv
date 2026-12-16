@@ -1,0 +1,29 @@
+column,role,type,source field,missing,meaning,dataset_sha256
+wsa_judgment_id,input,string,judgment_id,0.0,Identifier of the WSA judgment in the court database,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_docket_number,input,string,docket_number,0.0,Docket number of the WSA case,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_date,input,date32[day],judgment_date,0.0,Day the WSA judgment was given,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_submission_date,input,date32[day],submission_date,0.0,Day the complaint reached the WSA,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_court,input,string,court_name,0.0,Name of the voivodeship administrative court,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_repertory,input,string,docket_number,0.0,Repertory symbol parsed from the docket number: SA (complaint against an act) or SAB (complaint against inaction),bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_judgment_type,input,string,judgment_type,0.0,"Type of ruling and court, as published",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_judges,input,list<item: string>,judges,0.00029999999999996696,Judges on the panel,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_presiding_judge,input,string,presiding_judge,0.005700000000000038,Presiding judge,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_judge_rapporteur,input,string,judge_rapporteur,0.005700000000000038,Judge rapporteur,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_case_type,input,list<item: string>,case_type_description,0.010700000000000043,Subject codes of the case with descriptions,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_keywords,input,list<item: string>,keywords,0.12560000000000004,Subject keywords assigned by the court,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_challenged_authority,input,string,challenged_authority,0.00029999999999996696,Authority whose act was challenged,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_decision,input,string,decision,0.00649999999999995,"What the WSA ruled, as short standard phrases",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_legal_bases,input,"list<item: struct<link: string, article: string, journal: string, law: string>>",extracted_legal_bases,0.12539999999999996,"Legal provisions cited, as listed by the court",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_thesis,input,large_string,thesis,0.9923,"Headnote, where the court wrote one",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_sentence,input,large_string,sentence,0.0,Operative part of the WSA judgment,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_reasons,input,large_string,reasons_for_judgment,0.0,Statement of reasons of the WSA judgment,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_dissenting_opinion,input,large_string,dissenting_opinion,0.9976,"Dissenting opinion, if any",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+wsa_reasons_chars,input,int32,reasons_for_judgment,0.0,"Length of the statement of reasons in characters, without surrounding whitespace",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+nsa_judgment_id,outcome,string,judgment_id,0.0,Identifier of the NSA judgment,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+nsa_docket_number,outcome,string,docket_number,0.0,Docket number of the cassation case,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+nsa_date,outcome,date32[day],judgment_date,0.0,Day the NSA judgment was given,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+nsa_chamber,outcome,string,docket_number,0.0,"Chamber of NSA, from the repertory symbol: general (OSK), financial (FSK), commercial (GSK)",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+nsa_decision,outcome,string,decision,0.0,"What NSA ruled, as short standard phrases",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+nsa_outcome,outcome,string,decision,0.0,"Outcome class assigned by rule: dismissed, granted or mixed",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+label,outcome,int8,decision,0.011499999999999955,"1 if the appeal was granted, 0 if dismissed, empty if mixed",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+split,split,string,judgment_date,0.0,"train, validation, test or recent, by the day of the WSA judgment",bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141

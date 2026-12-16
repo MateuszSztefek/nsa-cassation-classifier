@@ -39,6 +39,7 @@ Output:
 Usage::
 
     nsa-dataset
+    nsa-dataset --verify     # check a copied file instead of building one
 """
 
 from __future__ import annotations
@@ -355,6 +356,12 @@ def build(raw_dir: Path, pairs_path: Path, out_dir: Path, results_dir: Path) -> 
         )
     log.info("wrote %s (%.2f GB)\n%s", path, path.stat().st_size / 1e9, flow_table.to_string(index=False))
     log.info("splits\n%s", pd.DataFrame(sidecar["splits"]).to_string(index=False))
+    if not digest.startswith(config.DATASET_VERSION):
+        log.warning(
+            "this is a new dataset version: set DATASET_VERSION = %r in config.py, update "
+            "docs/decisions.md and share the new files with the team",
+            digest[:12],
+        )
     return path
 
 
@@ -372,6 +379,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--results", type=Path, default=config.RESULTS_DIR, help="directory for the CSV tables"
     )
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="do not build; check that the dataset in --out is intact and is the pinned version",
+    )
     parser.add_argument("-v", "--verbose", action="store_true")
     return parser
 
@@ -384,6 +396,12 @@ def main(argv: list[str] | None = None) -> int:
         stream=sys.stderr,
     )
     try:
+        if args.verify:
+            from nsa_cassation import eda
+
+            path = eda.find_dataset(args.out)
+            log.info("%s is intact, SHA-256 %s", path, eda.verify_dataset(path))
+            return 0
         build(args.raw, args.pairs, args.out, args.results)
     except (RuntimeError, FileNotFoundError) as exc:
         log.error("%s", exc)

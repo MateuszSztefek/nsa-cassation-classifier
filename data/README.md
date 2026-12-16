@@ -36,9 +36,20 @@ dismissed one and empty for mixed and other outcomes. The command also writes
 `results/decision-outcomes.csv` (every distinct `decision` text with the outcome
 assigned to it), which is the table to read when validating the label rules.
 
+`nsa-label-sample` reads the dataset and the raw files and writes to `results/`
+(not to `data/`): `label-validation-sheet.csv`, 300 judgments for a person to
+code, and `label-validation-key.csv`, what the rule assigned to them. See
+[docs/label-validation.md](../docs/label-validation.md).
+
+`nsa-report` reads the raw files, `interim/pairs.parquet` and the dataset and
+writes the report's tables to `results/report-<name>.csv`; it also inserts them
+into [docs/data-report.md](../docs/data-report.md).
+
 `nsa-dataset` is the frozen modelling dataset. `<hash>` is the first 12 hex
 digits of the file's SHA-256, so two people with the same file name have the same
-data; quote it with every result. Things to know before using it:
+data; quote it with every result. The version in use is pinned as
+`DATASET_VERSION` in `src/nsa_cassation/config.py`, and `nsa-dataset --verify`
+checks a copied file against it. Things to know before using it:
 
 - Model inputs are the `wsa_*` columns only. The `nsa_*` columns describe the
   appeal ruling and are there for analysis and for validating the label.

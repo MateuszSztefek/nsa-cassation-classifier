@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import matplotlib
@@ -8,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from nsa_cassation import eda
+from nsa_cassation import config, eda
 
 
 def dataset_frame(n: int = 40) -> pd.DataFrame:
@@ -39,20 +40,41 @@ def dataset_frame(n: int = 40) -> pd.DataFrame:
 
 
 @pytest.fixture
-def processed(tmp_path):
+def processed(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATASET_VERSION", "abc123abc123")
     path = tmp_path / "nsa-cassation-abc123abc123.parquet"
     dataset_frame().to_parquet(path, index=False)
     path.with_suffix(".json").write_text(json.dumps({"sha256": "abc123abc123ff", "rows": 40}))
     return tmp_path
 
 
-def test_find_dataset(processed, tmp_path_factory):
+def test_find_dataset_prefers_the_pinned_version(processed, tmp_path_factory):
     assert eda.find_dataset(processed).name == "nsa-cassation-abc123abc123.parquet"
-    with pytest.raises(FileNotFoundError):
+    (processed / "nsa-cassation-ffffffffffff.parquet").write_bytes(b"")
+    assert eda.find_dataset(processed).name == "nsa-cassation-abc123abc123.parquet"
+    with pytest.raises(FileNotFoundError, match="see README"):
         eda.find_dataset(tmp_path_factory.mktemp("empty"))
+
+
+def test_find_dataset_warns_about_another_version(processed, monkeypatch):
+    monkeypatch.setattr(config, "DATASET_VERSION", "000000000000")
+    with pytest.warns(UserWarning, match="not the version pinned"):
+        assert eda.find_dataset(processed).name == "nsa-cassation-abc123abc123.parquet"
     (processed / "nsa-cassation-ffffffffffff.parquet").write_bytes(b"")
     with pytest.raises(RuntimeError, match="several dataset versions"):
         eda.find_dataset(processed)
+
+
+def test_verify_dataset(processed, monkeypatch):
+    path = eda.find_dataset(processed)
+    with pytest.raises(RuntimeError, match="damaged"):  # sidecar hash is made up
+        eda.verify_dataset(path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    path.with_suffix(".json").write_text(json.dumps({"sha256": digest}))
+    with pytest.raises(RuntimeError, match="not the pinned version"):
+        eda.verify_dataset(path)
+    monkeypatch.setattr(config, "DATASET_VERSION", digest[:12])
+    assert eda.verify_dataset(path) == digest
 
 
 def test_load_dataset_skips_text_by_default(processed):
