@@ -57,61 +57,81 @@ if [ "$avail_gb" -lt "$MIN_SCRATCH_GB" ]; then
 fi
 
 WORKSPACE="$BASE_SCRATCH/nsa_report_${SLURM_JOB_ID:-local}_$$"
-mkdir -p "$WORKSPACE"/{bin,tmp,uv_cache,uv_python,hf_cache,data} "$PROJECT_DIR/logs"
+mkdir -p "$WORKSPACE"/{home,tmp,apt_tmp,apt_cache,uv_cache,hf_cache,data} "$PROJECT_DIR/logs"
 trap 'rm -rf "$WORKSPACE"' EXIT
 
-export TMPDIR="$WORKSPACE/tmp"
-export UV_CACHE_DIR="$WORKSPACE/uv_cache"
-export UV_PYTHON_INSTALL_DIR="$WORKSPACE/uv_python"
-export UV_PROJECT_ENVIRONMENT="$WORKSPACE/venv"
-export HF_HOME="$WORKSPACE/hf_cache"
-export DATA_DIR="$WORKSPACE/data"
-export MPLBACKEND="Agg"
-export PATH="$WORKSPACE/bin:$HOME/.local/bin:$PATH"
+APPTAINER_BIN="$(command -v apptainer || command -v singularity || true)"
+if [ -z "$APPTAINER_BIN" ]; then
+    echo "ERROR: apptainer/singularity not found in PATH." >&2
+    exit 1
+fi
+
+# Rysy host has glibc 2.17, whereas pyarrow/pandas/numpy in uv.lock require manylinux_2_28+.
+# Running inside Debian Bookworm (glibc 2.36) with Python 3.12 + uv uses prebuilt wheels only.
+UV_IMAGE="${UV_IMAGE:-docker://ghcr.io/astral-sh/uv:python3.12-bookworm-slim}"
+UV_SIF="$WORKSPACE/uv_py312.sif"
 
 echo "[INFO] host=$(hostname) job=${SLURM_JOB_ID:-local} scratch=$BASE_SCRATCH (${avail_gb} GiB free)"
-echo "[INFO] project=$PROJECT_DIR data_dir=$DATA_DIR"
+echo "[INFO] project=$PROJECT_DIR data_dir=$WORKSPACE/data"
 
-if ! command -v uv >/dev/null 2>&1; then
-    echo "[0/5] Installing uv into $WORKSPACE/bin..."
-    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$WORKSPACE/bin" sh
-fi
-uv --version
+echo "[0/5] Pulling container $UV_IMAGE to scratch..."
+APPTAINER_TMPDIR="$WORKSPACE/apt_tmp" \
+APPTAINER_CACHEDIR="$WORKSPACE/apt_cache" \
+    "$APPTAINER_BIN" pull "$UV_SIF" "$UV_IMAGE"
 
-cd "$PROJECT_DIR"
-
-echo "[1/5] Syncing locked Python 3.12 environment on scratch..."
-uv sync --locked
-uv run pytest
-
-echo "[2/5] Downloading JuDDGES/pl-nsa (~31 GB) to $DATA_DIR/raw/pl-nsa..."
 if [ -f "$PROJECT_DIR/data/raw/pl-nsa/_meta.json" ]; then
     echo "  Reusing existing raw data from $PROJECT_DIR/data/raw/pl-nsa"
-    ln -s "$PROJECT_DIR/data/raw" "$DATA_DIR/raw"
-else
-    uv run nsa-download
+    ln -s "$PROJECT_DIR/data/raw" "$WORKSPACE/data/raw"
+fi
+
+run_in_container() {
+    APPTAINERENV_HOME="$WORKSPACE/home" \
+    APPTAINERENV_TMPDIR="$WORKSPACE/tmp" \
+    APPTAINERENV_UV_CACHE_DIR="$WORKSPACE/uv_cache" \
+    APPTAINERENV_UV_PROJECT_ENVIRONMENT="$WORKSPACE/venv" \
+    APPTAINERENV_UV_LINK_MODE="copy" \
+    APPTAINERENV_HF_HOME="$WORKSPACE/hf_cache" \
+    APPTAINERENV_DATA_DIR="$WORKSPACE/data" \
+    APPTAINERENV_MPLBACKEND="Agg" \
+    "$APPTAINER_BIN" exec \
+        --containall \
+        --bind "$PROJECT_DIR:$PROJECT_DIR" \
+        --bind "$WORKSPACE:$WORKSPACE" \
+        --pwd "$PROJECT_DIR" \
+        "$UV_SIF" "$@"
+}
+
+echo "[1/5] Syncing locked Python 3.12 environment on scratch..."
+run_in_container uv --version
+run_in_container uv sync --locked
+run_in_container uv run pytest
+
+echo "[2/5] Downloading JuDDGES/pl-nsa (~31 GB) to $WORKSPACE/data/raw/pl-nsa..."
+if [ ! -f "$WORKSPACE/data/raw/pl-nsa/_meta.json" ]; then
+    run_in_container uv run nsa-download
 fi
 
 echo "[3/5] Running nsa-pairs and nsa-dataset..."
-uv run nsa-pairs
-uv run nsa-dataset
-uv run nsa-dataset --verify
+run_in_container uv run nsa-pairs
+run_in_container uv run nsa-dataset
+run_in_container uv run nsa-dataset --verify
 
 echo "[4/5] Running nsa-report (tables, figures, and docs/data-report.md update)..."
-uv run nsa-report
+run_in_container uv run nsa-report
 
 if [ "$KEEP_PROCESSED" = "1" ]; then
     echo "[5/5] Copying frozen dataset (~2.2 GB) and pairs.parquet to $PROJECT_DIR/data/..."
     mkdir -p "$PROJECT_DIR/data/processed" "$PROJECT_DIR/data/interim"
-    cp -f "$DATA_DIR"/processed/nsa-cassation-*.parquet "$DATA_DIR"/processed/nsa-cassation-*.json \
+    cp -f "$WORKSPACE/data"/processed/nsa-cassation-*.parquet \
+        "$WORKSPACE/data"/processed/nsa-cassation-*.json \
         "$PROJECT_DIR/data/processed/"
-    cp -f "$DATA_DIR/interim/pairs.parquet" "$PROJECT_DIR/data/interim/"
+    cp -f "$WORKSPACE/data/interim/pairs.parquet" "$PROJECT_DIR/data/interim/"
 fi
 
-if [ "$KEEP_RAW" = "1" ] && [ ! -L "$DATA_DIR/raw" ]; then
+if [ "$KEEP_RAW" = "1" ] && [ ! -L "$WORKSPACE/data/raw" ]; then
     echo "  Copying raw/pl-nsa (~31 GB) to $PROJECT_DIR/data/raw/..."
     mkdir -p "$PROJECT_DIR/data"
-    cp -a "$DATA_DIR/raw" "$PROJECT_DIR/data/"
+    cp -a "$WORKSPACE/data/raw" "$PROJECT_DIR/data/"
 fi
 
 echo "[DONE] Updated results/, docs/img/, and docs/data-report.md."
