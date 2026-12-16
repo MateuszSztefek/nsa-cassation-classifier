@@ -987,20 +987,3 @@ texts and empty lists as missing.
 
 *Source: `results/report-data-dictionary.csv`, written by `nsa-report`.*
 <!-- END table:data-dictionary -->
-
-## Division of work
-
-> **To confirm before submission.** Draft template based on current roles —
-> adjust names and contributions to reflect final manual coding and report
-> review:
-
-- **Mateusz Sztefek:** built the reproducible data pipeline (`nsa-download`,
-  `nsa-pairs`, `nsa-dataset`, `nsa-label-sample`, `nsa-report`), documented data
-  decisions, drafted sections 3, 5 and the core structure of sections 4, 7 and 8
-  plus the data dictionary.
-- **Julia [Surname]:** exploratory analysis, baseline modelling design (section
-  2), and manual validation of the label sample.
-- **Nikodem [Surname]:** research question and analysis plan (sections 1–2),
-  official NSA coverage comparison (section 4), data quality and variable
-  measurement documentation (sections 6–8), HPC pipeline automation and manual
-  validation of the label sample.
