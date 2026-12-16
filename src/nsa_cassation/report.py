@@ -553,9 +553,7 @@ def build_figures(dataset: pd.DataFrame, figures_dir: Path = config.FIGURES_DIR)
         [f"{ch} / {'WSA dismissed' if dis else 'WSA granted/other'}" for ch, dis in by_ch_dec.index]
     )
     by_ch_dec = by_ch_dec.sort_values("share", ascending=False)
-    fig = eda.plot_granted(
-        by_ch_dec, "Granted share by NSA chamber and WSA ruling", baseline=baseline
-    )
+    fig = eda.plot_granted(by_ch_dec, "By NSA chamber and WSA ruling", baseline=baseline)
     saved.append(eda.save_figure(fig, "eda-by-chamber-decision", figures=figures_dir))
     plt.close(fig)
 
