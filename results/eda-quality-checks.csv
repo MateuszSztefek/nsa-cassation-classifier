@@ -1,0 +1,7 @@
+index,value,dataset_sha256
+WSA decision text starting with '*',13722.0,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+"granted share, '*' rows",0.234,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+"granted share, other rows",0.218,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+complaint filed after the WSA judgment,1.0,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+duplicate WSA judgment identifiers,0.0,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+duplicate WSA docket numbers,0.0,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141

@@ -1,0 +1,6 @@
+stratum,sampled,coded,agree,pair_answered,pair_ok,agree_share,pair_ok_share,sheet,dataset_sha256
+mixed,50,50,48,50,50,0.96,1.0,label-validation-sheet-claude.csv,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+dismissed,100,100,100,100,100,1.0,1.0,label-validation-sheet-claude.csv,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+granted,100,100,100,100,100,1.0,1.0,label-validation-sheet-claude.csv,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+rare_text,50,50,49,50,49,0.98,0.98,label-validation-sheet-claude.csv,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
+all,300,300,297,300,299,0.99,0.9967,label-validation-sheet-claude.csv,bd624ca242b20c91f831c36ae4c235ce52bfb874274750f5a8f1f94e986c7141
