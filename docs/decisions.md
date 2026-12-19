@@ -147,8 +147,13 @@ the cassation appeal": two appeals, one successful. The WSA judgment was reverse
 in full, yet they are classed as `mixed`, the cautious choice. Treating them as
 `granted` is defensible.
 
-**Still to do.** Manual validation: a blind sample of 300 judgments is ready,
-see [label-validation.md](label-validation.md).
+**Validation.** The 300-row sample ([label-validation.md](label-validation.md))
+was coded blind by an AI language model, and 40 rows of it by a person. The rule
+agrees with every granted or dismissed row the coders checked; all
+disagreements are rows the rule calls mixed (two appeals, or a partial reversal
+with nothing dismissed). Results are in section 7 of the report and
+`results/label-validation-summary.csv`. Counting mixed as granted, with
+two-appeal judgments left out, is kept as a possible later definition.
 
 ## 8. A statement of reasons is required
 

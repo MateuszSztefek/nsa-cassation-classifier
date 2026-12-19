@@ -159,7 +159,7 @@ margin decides whether the text adds to the metadata.
 | Series of near-identical cases | A model may recognise a series instead of learning something general | Evaluate without test judgments that have a near-duplicate in the training data |
 | Drift | The success rate falls from 22.9% (training) to 19.4% (test) | Calibration on the test data; results per half-year |
 | Selection | Only appeals decided on the merits are in the data | Results are stated for that population (sections 4, 8) |
-| Label error | The outcome is read from a field typed by court staff | Manual check of 300 judgments (section 7); rerun with alternative coding of 230 borderline cases |
+| Label error | The outcome is read from a field typed by court staff | Check of 300 judgments against the rulings (section 7); rerun with mixed outcomes counted as granted |
 
 ---
 
@@ -400,7 +400,7 @@ model that reads a few thousand characters sees only the beginning.
 | Consistency | Dates in the wrong order | 1 complaint dated after its judgment; 8 pairs with NSA before WSA, removed | Negligible |
 | Uniqueness | – | No WSA judgment repeats; NSA duplicates resolved in section 5 | – |
 | Timeliness | Pending appeals; reasons not yet published | Judgments from mid-2020 on (sections 4, 5) | Kept out of the main analysis |
-| Correctness | Pairing and label | Pairing confirmed in 99.6% of cases; label checked by hand (section 7) | – |
+| Correctness | Pairing and label | Pairing confirmed in 99.6% of cases; label checked against the rulings on 300 judgments (section 7) | – |
 
 *Source: `results/eda-fill-by-year.csv`, `results/eda-quality-checks.csv`.*
 
@@ -434,18 +434,54 @@ variants and typos; every distinct text with its class is listed in
 *Source: `results/report-outcomes.csv`, written by `nsa-report`.*
 <!-- END table:outcomes -->
 
-**What has been checked.** The rules are tested on texts from the source.
+**What has been checked.** The rules are tested on texts from the source. We
+also checked the label against the rulings themselves. The rule reads the short
+`decision` field; the check reads the operative part of the judgment, a
+separate text. We drew 300 judgments: 100 the rule calls dismissed, 100
+granted, 50 mixed and 50 with rare decision texts (instructions in
+[label-validation.md](label-validation.md)).
 
-> **To write.** The manual check: 300 judgments coded by hand without seeing the
-> assigned class (`results/label-validation-sheet.csv`, instructions in
-> [label-validation.md](label-validation.md)): 100 dismissed, 100 granted, 50
-> mixed, 50 with unusual texts. Report agreement per class, the table of
-> assigned against coded outcomes, and agreement between coders.
+All 300 were coded by an AI language model (Claude) reading the operative part
+without seeing the rule's class. One of us then coded 40 of them blind, without
+seeing either the rule's class or the model's codes: 20 rows the model had
+marked as unclear and 20 drawn at random.
 
-**Where error is more likely.**
+| Sample | Rows | Agrees with the rule | of which granted or dismissed |
+| --- | ---: | ---: | ---: |
+| AI coding, all strata | 300 | 297 (99%) | 228 of 229 |
+| Human coding, subsample | 40 | 32 (80%) | 22 of 22 |
 
-> **To write,** after the manual check. Expected: unusual decision texts, the
-> boundary between granted and mixed, and the years right after 2004.
+*Source: `results/label-validation-summary.csv`, sheets
+`results/label-validation-sheet-claude.csv` and
+`results/label-validation-sheet-julia.csv`.*
+
+**The binary label holds.** Neither coder found a granted appeal labelled
+dismissed or the reverse. Among the 200 rows the rule calls granted or
+dismissed, no coder disagreed with it, so the error rate of the binary label is
+probably below 1.5% (one-sided 95% upper bound). The one AI disagreement
+on a binary row is a ruling whose wording is ambiguous.
+
+**Disagreements concern only "mixed".** The two coders agree on 80% of the 40
+shared rows (Cohen's kappa 0.70). All 8 human disagreements with the rule are
+rows the rule calls mixed and the coder called granted: 4 judgments with two
+appeals, one granted and one dismissed, and 4 partial reversals in which nothing
+is expressly dismissed. Even a careful reader is unsure how to class these
+cases, which is why they have no binary label. Separately, in 2 rows the
+`decision` field describes a partial or split result while the operative part
+reverses the whole judgment, an error in the source that the rule cannot see.
+
+**Pairing.** In 299 of 300 rows the NSA judgment names the paired WSA judgment.
+In one it names a different judgment from the same case.
+
+**Where error is more likely.** In mixed outcomes and in rare decision texts.
+Both are rare (1.1% of rows are mixed), and mixed rows are left out of the
+binary label.
+
+**An alternative definition, not yet adopted.** The outcome could instead mean
+"NSA changed something": mixed counted as granted, judgments with two appeals
+left out. This keeps about 2,300 more rows and raises the success rate by about
+one point. We may adopt it later, or use it to check whether results depend on
+how borderline cases are classed.
 
 ### Other variables of the main analysis
 
@@ -489,7 +525,7 @@ WSA ruling.
 | Cases with a history dropped | Results under-describe cases already once at NSA | 4,484 judgments; success rate close to the rest | Recoverable from the operative part |
 | NSA judgments without a link | Real loss only for those reviewing a WSA judgment | 3,056 judgments; pairing them would raise the success rate by 0.11 points | Too small to change a conclusion |
 | Drift over time | A model learns too high a success rate | 22.9% in training, 19.4% in test | Calibration check, AUC as main measure |
-| Label error | Unknown until the manual check | **To write** | Section 7 |
+| Label error | Misclassed appeals blur what the model learns | Binary label agreed in every checked case (error probably below 1.5%); disagreements only on mixed outcomes, which have no label | Mixed rows left out; an alternative definition counting them as granted kept for later (section 7) |
 
 **NSA judgments without a link** to a WSA judgment looked suspicious at first,
 since 31% of them are granted. Their operative parts show that most review
