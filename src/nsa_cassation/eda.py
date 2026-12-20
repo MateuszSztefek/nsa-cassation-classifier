@@ -332,6 +332,140 @@ def reviewed_ruling(sentence: str | None) -> str:
     return "other"
 
 
+# Some early WSA operative parts carry a note typed in after the appeal: at the
+# start, "W dniu 19 maja 2006r. NSA II FSK 727/05 uchylił wyrok do ponownego
+# rozpoznania W Y R O K ...", or at the end, "Na skutek skargi kasacyjnej ...
+# Naczelny Sąd Administracyjny ... uchylił zaskarżony wyrok". It tells the NSA
+# outcome, so it must not reach a model.
+_HEADING = re.compile(r"W\s+Y\s+R\s+O\s+K|\bWYROK\s+W\s+IMIENIU")  # the heading, in capitals
+# NSA by name, or a cassation docket number ("II FSK 462/05", "IFSK 1119/06").
+_NSA = re.compile(r"\bNSA\b|Naczeln\w*\s+Sąd\w*\s+Administracyjn|[OFG]SK\s*\d+/\d+", re.I)
+# A ruling in the past tense, including the typo "uchyli" and the participle "uchylony".
+_PAST_RULING = re.compile(
+    r"\b(uchylił|uchyliła|uchyli\b|uchylon|oddalił|oddaliła|umorzył|odrzucił)", re.I
+)
+# A note that the judgment became final ("ORZECZENIE STAŁO SIĘ PRAWOMOCNE").
+_FINALITY = re.compile(r"prawomocn", re.I)
+_TRAILING_NOTE = re.compile(
+    r"\s*Na\s+skutek\s+skargi\s+kasacyjnej\b[^.]{0,120}?"
+    r"(\bNSA\b|Naczeln\w*\s+Sąd\w*\s+Administracyjn)[\s\S]*$",
+    re.I,
+)
+_NOTE_MAX_CHARS = 400
+
+
+def _note_span(sentence: str) -> tuple[int, int] | None:
+    heading = _HEADING.search(sentence[: _NOTE_MAX_CHARS + 20])
+    if heading is not None and heading.start() > 0:
+        before = sentence[: heading.start()]
+        if (_NSA.search(before) and _PAST_RULING.search(before)) or _FINALITY.search(before):
+            return 0, heading.start()
+    trailing = _TRAILING_NOTE.search(sentence)
+    return (trailing.start(), len(sentence)) if trailing else None
+
+
+def nsa_note(sentence: str | None) -> str:
+    """A note added after judgment day (NSA's ruling, finality) to a WSA operative part, or ''."""
+    if not isinstance(sentence, str):
+        return ""
+    span = _note_span(sentence)
+    return sentence[span[0] : span[1]] if span else ""
+
+
+def strip_nsa_note(sentence: str | None) -> str | None:
+    """The WSA operative part without a note added after judgment day (see ``nsa_note``)."""
+    if not isinstance(sentence, str):
+        return sentence
+    span = _note_span(sentence)
+    return sentence[: span[0]] + sentence[span[1] :] if span else sentence
+
+
+# --- near-identical texts ----------------------------------------------------
+
+# Digits and punctuation differ between judgments of one series (dates, amounts,
+# docket numbers), so they are dropped before shingling.
+_NOT_WORDS = re.compile(r"[\d\[\]\.\,\;\:\(\)\"„”'\-–/§]+")
+_SPACES = re.compile(r"\s+")
+
+
+def _minhash_params(n_hashes: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(seed)
+    a = rng.integers(1, 2**61, n_hashes, dtype=np.uint64) | np.uint64(1)
+    b = rng.integers(0, 2**61, n_hashes, dtype=np.uint64)
+    return a, b
+
+
+def minhash_signature(
+    text: str | None, n_hashes: int = 32, max_chars: int = 20_000, seed: int = 1
+) -> np.ndarray | None:
+    """MinHash signature of the 32-byte shingles of a text's opening, or None if it is too short.
+
+    The text is cut to ``max_chars``, lower-cased and stripped of digits and
+    punctuation. A fixed 1/16 of the shingles is kept, so two signatures agree in
+    a share of positions that estimates the Jaccard similarity of the two texts.
+    """
+    clean = _SPACES.sub(" ", _NOT_WORDS.sub(" ", (text or "")[:max_chars].lower())).strip()
+    raw = clean.encode("utf-8")
+    if len(raw) < 200:
+        return None
+    padded = np.frombuffer(raw + b"\0" * 7, dtype=np.uint8)
+    words = np.lib.stride_tricks.sliding_window_view(padded, 8).copy().view(np.uint64).ravel()
+    n = len(raw) - 24
+
+    def rotate(x: np.ndarray, k: int) -> np.ndarray:
+        return x << np.uint64(k) | x >> np.uint64(64 - k)
+
+    with np.errstate(over="ignore"):
+        shingles = (
+            words[:n]
+            ^ rotate(words[8 : n + 8], 7)
+            ^ rotate(words[16 : n + 16], 13)
+            ^ rotate(words[24 : n + 24], 29)
+        )
+        shingles = shingles[(shingles * np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(60) == 0]
+        if len(shingles) < 8:
+            return None
+        a, b = _minhash_params(n_hashes, seed)
+        return (np.multiply.outer(shingles, a) + b).min(axis=0)
+
+
+def near_duplicate_groups(
+    signatures: list[np.ndarray | None], bands: int = 8, threshold: float = 0.8
+) -> np.ndarray:
+    """Group ids joining texts whose signatures agree in at least ``threshold`` of positions.
+
+    Candidates are texts that share one band of the signature (locality-sensitive
+    hashing); a text without a signature forms a group of its own. Very large
+    buckets (over 2,000 texts, boilerplate) are skipped.
+    """
+    n = len(signatures)
+    parent = np.arange(n)
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    have = [i for i, sig in enumerate(signatures) if sig is not None]
+    if not have:
+        return parent
+    width = len(signatures[have[0]]) // bands
+    for band in range(bands):
+        buckets: dict[bytes, list[int]] = {}
+        for i in have:
+            key = signatures[i][band * width : (band + 1) * width].tobytes()
+            buckets.setdefault(key, []).append(i)
+        for members in buckets.values():
+            if len(members) < 2 or len(members) > 2000:
+                continue
+            first = members[0]
+            for other in members[1:]:
+                if (signatures[first] == signatures[other]).mean() >= threshold:
+                    parent[find(first)] = find(other)
+    return np.array([find(i) for i in range(n)])
+
+
 def load_source(ids: Iterable[str], columns: list[str], raw: Path | None = None) -> pd.DataFrame:
     """Records of the raw source with the given ``judgment_id`` values (needs ``nsa-download``)."""
     import pyarrow as pa
