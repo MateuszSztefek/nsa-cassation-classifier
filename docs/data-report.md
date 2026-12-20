@@ -72,17 +72,13 @@ that decision. The setting is also a genuine forecast: the input, the WSA
 judgment, exists before the appeal is filed, so no text written by the deciding
 court can give away its decision.
 
-**Kind of claim: prediction.** Hernán, Hsu and Healy (2019) divide data
-science tasks into description, prediction and causal inference; this project
-is a prediction task. We estimate how
+**Kind of claim: prediction** (Hernán, Hsu and Healy 2019). We estimate how
 accurately the appeal outcome can be foreseen for future judgments using only
 information available on judgment day. We make no causal claim about why NSA
 reverses a ruling: a variable that helps prediction, such as the court, is not
 shown to cause the outcome.
 
-**The question in four parts.** Following Lundberg, Johnson and Stewart
-(2021), who argue that the target quantity should be defined before the data
-and methods are chosen, we state it explicitly:
+**The question in four parts** (Lundberg, Johnson and Stewart 2021):
 
 | Part | In this project |
 | --- | --- |
@@ -182,10 +178,7 @@ margin decides whether the text adds to the metadata.
 
 # Part II. Data
 
-Part II is organised around the questions of *Datasheets for Datasets*
-(Gebru et al. 2021), a checklist for documenting a dataset: where it comes
-from, how it was collected and processed, what it contains and what it should
-not be used for.
+Part II follows the structure of *Datasheets for Datasets* (Gebru et al. 2021).
 
 ## 3. Source and download
 
