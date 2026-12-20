@@ -160,3 +160,75 @@ def test_inject_and_update_report(tmp_path):
     assert "| a |\n| ---: |\n| 1 |" in updated
     assert "results/report-t.csv" in updated and "old" not in updated
     assert updated.startswith("intro\n") and updated.endswith("outro\n")
+
+
+def test_coverage_wsa_and_nsa():
+    appeal_share = pd.DataFrame(
+        {
+            "year of the WSA judgment": [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+            "WSA judgments in the source": [51363, 50835, 45310, 54568, 54374, 53050, 49580],
+        }
+    )
+    wsa = report.coverage_wsa(appeal_share)
+    assert len(wsa) == 8
+    assert wsa.iloc[-1]["year"] == "2018–2024"
+    assert 0.90 < wsa.iloc[-1]["coverage"] < 1.00
+
+    pairs = pd.DataFrame(
+        {
+            "nsa_date": pd.to_datetime(["2018-05-01", "2018-06-01", "2024-02-01", "2024-03-01"]),
+            "nsa_chamber": ["general", "general", "financial", "financial"],
+            "nsa_outcome": ["granted", "dismissed", "dismissed", "other"],
+            "label": pd.array([1, 0, 0, None], dtype="Int8"),
+            "status": ["paired", "no_wsa_link", "no_wsa_link", "no_wsa_link"],
+        }
+    )
+    nsa = report.coverage_nsa(pairs)
+    assert len(nsa) == len(report.OFFICIAL_NSA_CASSATION) + 1
+    row_2018_gen = nsa[(nsa["year"] == "2018") & (nsa["chamber"] == "general")].iloc[0]
+    assert row_2018_gen["source merits"] == 2
+    assert row_2018_gen["source granted share"] == 0.5
+
+    no_link = report.no_wsa_link_breakdown(pairs)
+    assert no_link.iloc[-1]["period"] == "all years"
+    assert no_link.iloc[-1]["judgments"] == 3
+    assert no_link.iloc[-1]["with a binary label"] == 2
+    assert no_link.iloc[-1]["granted"] == 0
+
+
+def test_eda_tables_and_figures(tmp_path):
+    import matplotlib
+
+    matplotlib.use("Agg")
+
+    n = 60
+    wsa_dates = pd.date_range("2016-01-01", periods=n, freq="40D")
+    df = pd.DataFrame(
+        {
+            "wsa_judgment_id": [f"w{i}" for i in range(n)],
+            "wsa_date": wsa_dates,
+            "wsa_submission_date": wsa_dates - pd.Timedelta(days=180),
+            "wsa_court": ["Wojewódzki Sąd Administracyjny w Warszawie"] * 30
+            + ["Wojewódzki Sąd Administracyjny we Wrocławiu"] * 30,
+            "wsa_case_type": [["6115 Podatki od nieruchomości"], None] * 30,
+            "wsa_decision": ["Oddalono skargę", "Uchylono decyzję"] * 30,
+            "wsa_reasons_chars": [3_000 + i * 1_500 for i in range(n)],
+            "nsa_judgment_id": [f"n{i}" for i in range(n)],
+            "nsa_date": wsa_dates + pd.Timedelta(days=600),
+            "nsa_chamber": ["general", "financial", "commercial"] * 20,
+            "label": pd.array([i % 2 for i in range(n)], dtype="Int8"),
+            "split": ["train", "validation", "test", "recent"] * 15,
+        }
+    )
+    lab = report.eda.labelled(report.eda.add_features(df))
+
+    ch_dec = report.eda_chamber_decision(lab)
+    assert list(ch_dec.columns) == ["NSA chamber", "WSA ruling", "rows", "granted", "granted share"]
+    assert len(report.eda_court(lab)) == 2
+    assert len(report.eda_case_code(lab)) == 1
+    assert len(report.eda_reasons_quantile(lab)) == 5
+
+    saved = report.build_figures(df, figures_dir=tmp_path)
+    assert len(saved) == 4
+    for path in saved:
+        assert path.read_bytes()[:4] == b"\x89PNG"

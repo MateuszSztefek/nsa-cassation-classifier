@@ -49,7 +49,7 @@ loading another one gives a warning. To keep data on another drive, set the
 ### Where to read next
 
 - [docs/data-report.md](docs/data-report.md): **the data and research design
-  report**. Its tables come from `uv run nsa-report` (sections 3–5, 7, annex)
+  report**. Its tables come from `uv run nsa-report` (sections 3–5, 7, 8, annex)
   and from [notebooks/02_report_exploration.ipynb](notebooks/02_report_exploration.ipynb)
   (sections 4 and 6), which writes the figures to `docs/img/` and the tables to
   `results/`. Run the notebook after copying the dataset to reproduce them.
