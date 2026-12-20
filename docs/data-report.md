@@ -307,52 +307,26 @@ information in the source (`source`) from filters chosen by the team (`team`).
 
 **Main decisions.** Full code references are in [decisions.md](decisions.md).
 
-| Decision | Why | Cost or verification |
+| Decision | Why | Cost or check |
 | --- | --- | --- |
-| Keep NSA judgments in `OSK`, `FSK`, `GSK` only | Orders are mostly procedural; other repertories are not appeals against WSA judgments | Keeps 236,030 cassation judgments |
-| Link instances by identifier (`related_docket_numbers`), not docket text | Identifiers are unique; docket numbers are shared across rulings in one case | NSA operative part literally contains the paired WSA docket in 99.6% of pairs (table below); spot-checked non-matches were typos, anonymised tokens or joined dockets |
-| Drop NSA judgments listing several WSA judgments | Metadata list the remand history without marking which WSA ruling is reviewed | 4,484 judgments; recoverable from the operative part, not done |
-| Keep one row per WSA judgment | The model predicts one outcome per judgment | 37 agreeing duplicates keep earliest; 1,293 conflicting outcomes are all dropped |
-| Drop non-merits NSA rulings | Reopened, discontinued or rejected appeals do not decide the WSA judgment's merits | 299 rulings (section 7) |
-| Require a WSA statement of reasons | Main input for text models | 4,160 dropped (3,707 from 2021 onward, likely not yet published) |
-| Keep complaints against inaction (`SAB`) | Ordinary cases with ordinary cassation appeals | 3% of rows, marked in `wsa_repertory` |
-| Keep dates as calendar days | Source timestamps are stored at midnight Polish time | No time-of-day information lost |
+| Link instances by identifier, not by docket number | An identifier is unique; a docket number is shared by several rulings of one case | The operative part of the NSA judgment names the linked docket in 99.6% of pairs (`results/report-pairing-check.csv`) |
+| Drop NSA judgments that list several WSA judgments | The list is the case history and does not say which judgment is reviewed | 4,484 judgments, mostly cases already once at NSA; recoverable from the operative part, not done |
+| Keep one row per WSA judgment | The model predicts one outcome per judgment | If several NSA judgments disagree, all are dropped (1,293) |
+| Require a WSA statement of reasons | It is the main model input | 4,160 dropped, mostly from 2021 on, probably not yet published |
+| Keep complaints against inaction (`SAB`) | They are ordinary appeals | Marked in `wsa_repertory`; 3% of rows |
 
-<!-- BEGIN table:pairing-check -->
-| group | judgments | share |
-| --- | ---: | ---: |
-| Paired NSA judgments | 224,874 | 100.0% |
-| operative part contains the paired WSA docket number | 224,060 | 99.6% |
-| does not contain it | 814 | 0.4% |
+None of the filters changes the success rate much: the judgments dropped for
+missing reasons or several links have 21–22% granted, like the dataset
+(`results/report-decision-effects.csv`). NSA judgments with
+no linked WSA judgment are granted more often (31%), but most of them turn out
+to review something else (section 8). The full account is in
+[decisions.md](decisions.md).
 
-*Source: `results/report-pairing-check.csv`, written by `nsa-report`.*
-<!-- END table:pairing-check -->
-
-**Effect of the filters.** Granted shares among binary-labelled rows removed or
-kept by our rules:
-
-<!-- BEGIN table:decision-effects -->
-| group | with a binary label | granted | granted share |
-| --- | ---: | ---: | ---: |
-| Rows of the dataset | 217,889 | 47,662 | 21.9% |
-| Dropped: WSA judgment has no statement of reasons | 4,124 | 883 | 21.4% |
-| Dropped: NSA judgment lists several WSA judgments | 4,417 | 956 | 21.6% |
-| Dropped: NSA judgment lists no WSA judgment | 4,578 | 1,426 | 31.1% |
-| Kept: complaints against an act (SA) | 211,241 | 46,294 | 21.9% |
-| Kept: complaints against inaction (SAB) | 6,648 | 1,368 | 20.6% |
-
-*Source: `results/report-decision-effects.csv`, written by `nsa-report`.*
-<!-- END table:decision-effects -->
-
-The dropped groups closely match the dataset rate (21.4%–21.6% vs 21.9%). The
-only exception is NSA judgments with no linked WSA judgment (31.1%), most of
-which turn out to be pre-2004 transitional cases and WSA orders rather than
-missing WSA judgments (section 8).
-
-**Temporal split.** Rows are split strictly by the day of the WSA judgment,
-matching real-world deployment on newer judgments and exposing base-rate drift.
-Judgments from July 2020 onward form a separate `recent` split containing only
-faster-decided appeals and are excluded from headline results.
+**Training, validation and test data** are split by the date of the WSA
+judgment, as a model would be used on newer judgments than it learnt from.
+Judgments from July 2020 on form a separate part, `recent`: for them only the
+faster appeals were decided before the source was copied, so they are not used
+for the main results.
 
 <!-- BEGIN table:splits -->
 | split | rows | first WSA judgment | last WSA judgment | with a binary label | granted | granted share |
@@ -365,34 +339,26 @@ faster-decided appeals and are excluded from headline results.
 *Source: `results/report-splits.csv`, written by `nsa-report`.*
 <!-- END table:splits -->
 
-**Dataset artifact.** `nsa-cassation-bd624ca242b2.parquet` holds 220,415 rows
-(SHA-256 `bd624ca2…7141`), built on 11 December 2026 from the pinned source
-revision and described by `nsa-cassation-bd624ca242b2.json` (`nsa-dataset
---verify` validates a copy). Median time from WSA judgment to NSA judgment is
-624 days (quartiles 430 and 862; maximum 3,983).
-
-**Anti-leakage boundary.** Only `wsa_*` variables known on judgment day may
-enter a model. Two post-appeal fields on source WSA records (`finality` and the
-related-rulings list pointing to NSA) are omitted from the dataset. `nsa_*`
-columns are retained only for evaluation and label validation.
+**No information from after the appeal.** Two fields of a WSA record are filled
+in after the appeal and are left out: whether the judgment is final, and its
+list of related rulings (which points to NSA). Variables about the NSA ruling
+(`nsa_*`) are kept for analysis but are never model inputs.
 
 ## 6. Exploration and quality
 
 ### Findings
 
 Exploratory comparisons use the **185,153 binary-labelled judgments** in
-`train`, `validation` and `test` (22.4% granted; excluding the right-censored
-`recent` split). Whiskers show 95% confidence intervals.
+`train`, `validation` and `test` (22.4% granted). Whiskers show 95% confidence intervals.
 
 **1. The granted share drifts over time.** It ranged from 16.0% (2005) to 28.6%
-(2009), stayed near 25% in 2011–2014, and fell to 18–20% from 2019 onward
-(`train` 22.9%, `validation` 21.3%, `test` 19.4%).
+(2009), stayed near 25% in 2011–2014, and fell to 18–20% from 2019 onward.
 
 ![Granted share by year](img/granted-by-year.png)
 
 *What it means:* a model trained on all years expects a higher reversal rate
 than the test period has. This motivates the temporal split, recalibration on
-`validation`, and ROC-AUC as the primary ranking metric.
+`validation`, and AUC as the primary ranking metric.
 
 **2. What the WSA decided doubles the chance of reversal in every chamber.**
 When the WSA dismissed the complaint, 17.2% of appeals were granted (127,940
@@ -408,20 +374,18 @@ authority otherwise). Placing it inside the lookup-rule baseline ensures that
 models earn credit only for what they add beyond appellant identity.
 
 **3. Subject and court separate outcomes less strongly than the WSA ruling.**
-Among the 15 largest three-digit subject codes, granted shares span from 14.1%
-(customs, `630`) to 27.0% (enforcement of monetary claims, `653`); most lie
-between 22% and 25%, including value-added tax (`611`, 40% of judgments).
-Across the 16 voivodeship courts, granted shares range from 19.0% (Opole) to
-26.3% (Olsztyn), with WSA w Warszawie alone accounting for roughly a third of
-all rows (`results/eda-granted-by-court.csv`, `img/granted-by-court.png`).
+Among the 15 largest subjects, granted shares span from 14.1% (customs, 630)
+to 27.0% (enforcement of monetary claims, 653); most lie between 22% and 25%,
+including value-added tax (611, 40% of judgments). Across the 16 voivodeship courts,
+granted shares range from 19.0% (Opole) to 26.3% (Olsztyn) (`results/eda-granted-by-court.csv`).
 
 ![Granted share by subject of the case](img/granted-by-case-symbol.png)
 
-*What it means:* the three-digit subject code (55 values) captures meaningful
-heterogeneity for the baseline rule (whereas two-digit groups hide it). Court
-differences reflect caseload mix and must not be interpreted as differences in
-judicial quality; subgroup checks by court and subject will verify that text
-models do not merely proxy venue.
+*What it means:* subject and court separate a few kinds of case but much less
+than the WSA ruling. The three-digit subject code (55 values) is fine enough for
+the baseline; the two-digit group (6 values) hides the differences. Court
+differences reflect different mixes of cases and must not be read as
+differences in quality.
 
 **4. Statement-of-reasons length (`wsa_reasons_chars`) barely separates
 outcomes.** Only the shortest fifth of judgments (under 15,941 characters) has
@@ -435,8 +399,7 @@ content. Because statements of reasons are long (median 26,191 characters),
 standard transformers that read only a few thousand characters will see only
 the opening pages unless chunked.
 
-*Sources: `results/eda-*.csv`, written by
-`notebooks/02_report_exploration.ipynb`.*
+*Sources: `results/eda-*.csv`, written by `notebooks/02_report_exploration.ipynb`.*
 
 ### Data quality
 
