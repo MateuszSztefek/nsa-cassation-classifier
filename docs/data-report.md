@@ -58,19 +58,19 @@ the WSA dismissed the complaint (yes or no), and the three-digit subject code of
 the case?
 
 **Secondary questions.** (1) How much does the *text* of the judgment add to
-its structured metadata? (2) For which cases is prediction worse (NSA chamber,
+its metadata? (2) For which cases is prediction worse (NSA chamber,
 complaints against inaction, individual courts), and does performance hold up
-across time?
+in later years?
 
 **Why it matters.** Parties and their lawyers must decide whether to file a
 cassation appeal. An appeal is costly: it must normally be drafted by an
 advocate or legal adviser (art. 175 of the Act on Proceedings before
-Administrative Courts), adds a median delay of about 1.7 years (624 days in our
-data), and nearly four in five merits appeals are dismissed (section 7). A
+Administrative Courts), adds a median delay of about 2 years (624 days in our
+data), and nearly four in five appeals are dismissed (section 7). A
 well-calibrated forecast available on the day of the WSA judgment would inform
 that decision. The setting is also a genuine forecast: the input, the WSA
 judgment, exists before the appeal is filed, so no text written by the deciding
-court can give its decision away.
+court can give away its decision.
 
 **Kind of claim: prediction** (Hernán, Hsu and Healy 2019). We estimate how
 accurately the appeal outcome can be foreseen for future judgments using only
@@ -82,123 +82,96 @@ shown to cause the outcome.
 
 | Part | In this project |
 | --- | --- |
-| Unit | A WSA judgment with a published statement of reasons against which a cassation appeal was filed (one row of the dataset) |
-| Population | WSA judgments from 1 January 2019 to 30 June 2020 whose appeal NSA decided on the merits with a clear outcome (*granted* or *dismissed*): the test data, 19,223 judgments, 19.4% granted. Models learn from judgments of 2004–2018; judgments from July 2020 onward form a separate `recent` split because slower appeals were still pending (section 4). |
-| Quantity | Area under the ROC curve (ROC-AUC) of the predicted probability of reversal on the unseen test data, with a 95% confidence interval; alongside PR-AUC (average precision on the 19.4% minority class), Brier score and calibration error (ECE) |
-| Contrast | The same metrics for three baselines: (1) a constant predicting the training granted share (22.9%; ROC-AUC 0.50, test PR-AUC 0.194), (2) a lookup rule using only the WSA ruling and the three-digit case subject, and (3) a structured metadata-only model without free text (section 2) |
+| Unit | A WSA judgment against which a cassation appeal was filed (one row of the dataset) |
+| Population | WSA judgments from 1 January 2019 to 30 June 2020 whose appeal NSA decided on the merits with a clear outcome (*granted* or *dismissed*): the test data, 19,223 judgments, 19.4% granted. Models learn from judgments of 2004–2018. |
+| Quantity | Area under the ROC curve (ROC-AUC) of the predicted probability of reversal on the test data, with a 95% confidence interval. |
+| Contrast |  	The same AUC for two baselines: a constant, and a rule using the WSA ruling and the subject of the case (section 2) |
 
-**Target population vs data.** A party deciding whether to appeal would want
-predictions for *every* WSA judgment—or at least every cassation appeal at the
-moment it is filed. Outcomes exist only for the roughly one quarter of WSA
-judgments that were appealed and decided by NSA judgment before 5 March 2025.
-Appeals withdrawn or rejected by order, mixed outcomes, and unlinked NSA
-judgments are absent from the binary-labelled data (section 4). Because the
-choice to appeal is strategic, our conclusions apply strictly to *appealed*
-judgments decided on the merits with a clear outcome, and say nothing about
-judgments nobody appealed.
+**Target population vs data.** We would want predictions for *every* WSA judgment—or at least every cassation appeal at the moment it is filed. The data cover less: appeals withdrawn or rejected without a judgment, appeals with a mixed outcome, and NSA judgments that cannot be linked to a WSA judgment are missing (section 4). Because the choice to appeal is strategic, our conclusions apply strictly to *appealed* judgments decided on the merits with a clear outcome, and say nothing about judgments nobody appealed.
 
-## 2. Preliminary analysis plan
+## 2. Analysis plan
 
-Modelling choices may evolve as baseline results arrive. The temporal split and
-anti-leakage rules are fixed.
+This is a first plan and may change.
 
 **When the prediction is made.** A cassation appeal is filed within 30 days of
-receiving the WSA judgment with its statement of reasons (art. 177 of the Act
+receiving the WSA judgment with its justification (art. 177 of the Act
 on Proceedings before Administrative Courts). At that moment the party has the
 full WSA judgment and nothing from NSA, so only `wsa_*` variables known on
 judgment day are allowed as inputs. Data are split strictly by WSA judgment
-date: `train` (2004–2017; 151,506 binary-labelled rows), `validation` (2018;
-14,424 rows), and `test` (January 2019 – June 2020; 19,223 rows). The `recent`
+date: `train` (2004–2017), `validation` (2018), and `test` (01.2019–06.2020). The `recent`
 split (July 2020 onward) is excluded from main results. Two useful facts are
 absent from the inputs: *who* appealed (the complainant or the authority) and,
 until confirmed to be determinable at filing, the *NSA chamber*.
 
-**Planned analyses, in order:**
+**Steps:**
 
-1. **Validation and exploration (current stage).** Quantify selection, official
-   coverage, base rates and data quality (sections 4 and 6) and score the blind
-   label-validation sample (section 7).
-2. **Constant and lookup-rule baselines (core stage).**
-   - *Constant baseline:* predicts the training granted share (22.9%) for every
-     appeal (ROC-AUC 0.50; test PR-AUC 0.194; as a hard classifier it always
-     predicts "dismissed" and achieves 80.6% accuracy, which is why we do not
-     use accuracy).
-   - *Lookup-rule baseline:* assigns each judgment the training granted share
-     for its combination of WSA ruling (`wsa_complaint_dismissed`) and
-     three-digit subject code (`wsa_case_symbol`). The 34 of 109 combinations
-     with fewer than 100 training judgments (0.6% of rows) fall back to the WSA
-     ruling alone. Examples:
+1. **Describe** the success rate by year, WSA ruling, subject, court (section 6).
+2. **Two baselines:**
+   - *Constant baseline:* predicts the training granted share for every
+     appeal (AUC 0.50; as a hard classifier it always predicts "dismissed"
+     and achieves 80.6% accuracy, which is why we do not use accuracy).
+   - *Lookup-rule baseline:* uses only two facts about a judgment: whether
+     the WSA dismissed the complaint (yes/no) and the three-digit subject code
+     (`wsa_case_symbol`). For each combination it predicts the share of training
+     appeals that NSA granted. Combinations with fewer than 100 training
+     judgments (34 of 109, together 0.6% of rows) use the share for the WSA
+     ruling alone. Examples of the rule's predictions:
 
-   | Subject | WSA dismissed the complaint | WSA ruled otherwise |
+   | Subject of the case (code) | Appeals granted when the WSA dismissed the complaint | Appeals granted when the WSA did not dismiss it |
    | --- | ---: | ---: |
-   | 611 value-added tax | 17.6% | 38.9% |
-   | 601 building permits | 19.3% | 32.0% |
-   | 630 customs | 10.9% | 41.1% |
-   | 604 gambling | 11.7% | 61.5% |
-   | 615 land development | 21.7% | 32.6% |
+   | value-added tax (611) | 17.6% | 38.9% |
+   | building permits (601) | 19.3% | 32.0% |
+   | customs (630) | 10.9% | 41.1% |
+   | gambling (604) | 11.7% | 61.5% |
+   | land development (615) | 21.7% | 32.6% |
 
-   *Predicted chance of a granted appeal. Full table with counts:
-   `results/baseline-rule.csv`, from `eda.baseline_rule`.*
+   For example, of the training appeals in VAT cases where the WSA dismissed
+   the complaint, NSA granted 17.6%. How much the WSA ruling matters differs by
+   subject (in gambling 11.7% vs 61.5%, in land development 21.7% vs 32.6%),
+   so a rule that combines both facts is a demanding baseline. Full table with
+   counts: `results/baseline-rule.csv`, from `eda.baseline_rule`.
+3. **Metadata model.** Logistic regression on metadata: court, year, repertory,
+   challenged authority, keywords, cited provisions, lengths and durations.
+4. **Text model.** Logistic regression on word frequencies (TF-IDF) of the judgment,
+   alone with the metadata. A Polish language model is an extension if time allows;
+   it reads only the first pages of a long text.
+5. **Subgroup evaluation.** The chosen model by NSA chamber, for inaction cases,
+   per court, per half-year, and per WSA ruling (to verify whether text adds signal
+   beyond recovering who appealed).
 
-   The two variables interact strongly (in gambling cases 11.7% vs 61.5%; in
-   land development 21.7% vs 32.6%), making the rule a demanding baseline.
-3. **Structured metadata model (core stage).** Regularised logistic regression
-   and gradient-boosted trees (LightGBM / `HistGradientBoosting`) on `wsa_*`
-   metadata: court, year, repertory (`SA`/`SAB`), WSA ruling, case subject,
-   challenged authority, panel size, keywords, cited-provision counts,
-   statement-of-reasons length (`wsa_reasons_chars`) and duration in first
-   instance (`wsa_days_in_court`, derived as `wsa_date - wsa_submission_date`).
-4. **Text model (core stage).** Sparse TF-IDF n-grams of `wsa_sentence` and
-   `wsa_reasons` with regularised logistic regression or a calibrated linear
-   SVM, evaluated both alone and combined with metadata.
-5. **Extensions (if text beats metadata).** A fine-tuned Polish transformer
-   (e.g. HerBERT, chunked or truncated to handle long statements of reasons)
-   and optionally citation-graph features built from `wsa_legal_bases` on
-   `train` only.
-6. **Subgroup evaluation.** Report metrics by NSA chamber (`OSK`, `FSK`,
-   `GSK`), repertory (`SA` vs `SAB`), individual court, half-year and WSA
-   ruling (to verify whether text adds signal beyond recovering who appealed).
-
-**Evaluation rules.** All model selection, hyperparameter tuning and
-probability recalibration (Platt or isotonic) happen on `validation`; `test` is
+**Evaluation rules.** All choices happen on validation data; test data is
 scored once.
 
-- **Primary metric: ROC-AUC**, the probability that the model ranks a random
-  granted appeal above a random dismissed one. It requires no threshold and is
-  invariant to base-rate drift.
-- **Secondary metrics:** PR-AUC (average precision on the 19.4% minority
-  class), Brier score (and Brier skill score), and calibration curves with
-  Expected Calibration Error (ECE).
-- **Uncertainty:** 95% bootstrap confidence intervals, including a cluster
-  bootstrap resampling whole court-months because similar rulings from one
+- **Primary metric: AUC**, the probability that the model ranks a random
+  granted appeal above a random dismissed one (0.5 is guessing, 1 is perfect).
+  It requires no threshold and is not dependent on the overall success rate which may drift.
+- **Secondary metrics:** average precision (useful for picking likely winners; the constant
+  scores 0.194), and the Brier score with a calibration plot (does "30%" mean 30%?).
+- **Uncertainty:** 95% bootstrap intervals, resampling whole court-months because similar rulings from one
   court are not independent. With 3,721 granted and 15,502 dismissed test
-  appeals, ROC-AUC is precise to roughly ±0.01 (Hanley and McNeil 1982).
+  appeals, AUC is precise to roughly ±0.01 (Hanley and McNeil 1982).
 
 **Class imbalance.** About 22% of appeals in the training data are granted. We
 treat this through the choice of metrics (ROC-AUC, PR-AUC and Brier score, not
 accuracy) and by predicting probabilities rather than classes. We do not
 resample, since resampling distorts the predicted probabilities.
 
-**What would support or undermine the answer.** With 19,223 test judgments
-almost any tiny gain is statistically significant, so we pre-specify a
-practical threshold: **at least +0.02 ROC-AUC** over the lookup-rule baseline
-(accompanied by gains in PR-AUC and Brier score), holding across chambers,
-half-years and values of `wsa_complaint_dismissed`. The same +0.02 margin
-decides whether judgment text adds meaningfully to structured metadata. If
-models stay near the baseline, or if text adds nothing once court, year,
-subject and WSA ruling are controlled for, that undermines the text hypothesis
-and indicates that the reversal signal lies outside the WSA judgment (for
-example in the cassation grounds or later NSA case law).
+**What would count as an answer.** With so much test data almost any difference
+is "significant", so we fix a meaningful gain in advance: **at least 0.02 AUC**
+over the rule. A gain this large, holding in each chamber and both half-years,
+supports useful prediction. A smaller gain means the judgment says little beyond
+who appealed and what the case is about, which is a finding in itself. The same
+margin decides whether the text adds to the metadata.
 
-**Threats and robustness checks.**
+**Threats and checks.**
 
-| Threat | Why it matters | Planned check |
+| Threat | Why it matters | Check |
 | --- | --- | --- |
-| Leakage and artefacts | `wsa_keywords` or `wsa_legal_bases` might be enriched after NSA rules; text could reference later steps | **Done:** keywords and cited provisions are filled equally for granted and dismissed appeals (95.3% vs 96.3%) and their content is not copied from NSA; 80 WSA operative parts (2004–2007, `train` only) carry a note on NSA's ruling, which is removed before modelling (section 6). **Planned:** enforce a `wsa_*` allow-list in code; refit without keywords and cited provisions; inspect top TF-IDF terms |
-| Series of near-identical cases | A model may memorise mass-litigation series rather than generalise | **Done:** 23% of rows belong to groups of near-identical statements of reasons, 98% of them from one court within three months; only 11 of 19,436 `test` rows have a near-duplicate in `train` (section 6). **Planned:** court-month cluster bootstrap for intervals; re-evaluate without those 11 rows |
-| Temporal drift | Granted share falls from 22.9% (`train`) to 19.4% (`test`) | Compare full history vs recent rolling window; recalibrate on `validation`; report metrics per half-year |
-| Appeal selection | Only ~25% of WSA judgments are appealed and decided on the merits | Restrict all claims to appealed merits cases (sections 4 and 8) |
-| Label noise and `mixed` rulings | Outcome is parsed from staff-entered text; `mixed` rows (1.1%) are excluded | **Done:** verified on a 300-row sample (section 7); only full reversals count as granted |
+| Leakage | Keywords or cited provisions may be added to a record after NSA rules; a text may mention the NSA judgment | **Done:** keywords and cited provisions are filled equally often for granted and dismissed appeals and are not copied from NSA; 80 old training texts carry a note on NSA's ruling, removed before modelling (section 6). **Planned:** refit without keywords and cited provisions |
+| Series of near-identical cases | A model may recognise a series instead of learning something general | **Done:** 23% of rows belong to near-identical series, almost all within one court and three months; only 11 test judgments have a near-duplicate in the training data (section 6). **Planned:** evaluate without them; confidence intervals resample whole court-months |
+| Drift | The success rate falls from 22.9% (training) to 19.4% (test) | Calibration on the test data; results per half-year |
+| Selection | Only appeals decided on the merits are in the data | Results are stated for that population (sections 4, 8) |
+| Label error | The outcome is read from a field typed by court staff | **Done:** check of 300 judgments against the rulings (section 7); only full reversals count as granted |
 
 ---
 
@@ -224,22 +197,19 @@ data. An audit of its coverage showed that SAOS contains only a few percent of
 cases, with publication controlled by individual courts and judges. A sample
 selected that way cannot support claims about appeals in general, so we
 pivoted to administrative courts, whose public database is far more complete
-(section 4). The SAOS pipeline and source-quality report live in
-[saos-appeal-classifier](https://github.com/MateuszSztefek/saos-appeal-classifier).
+(section 4). The SAOS pipeline and its source-quality report are in the
+[saos-appeal-classifier](https://github.com/MateuszSztefek/saos-appeal-classifier) repository.
 
 **Download.** The full dataset was downloaded on 10 December 2026 via
 `nsa-download` (`src/nsa_cassation/data/download.py`) with no query or filter.
 The script retrieves all 46 files of a fixed revision
-(`595f2301210eb513c392b437153aa2c5f6683240`, published 24 April 2025) and
-verifies every file against Hugging Face's published SHA-256 checksums. Pinning
-the revision prevents silent upstream changes.
+(`595f2301210eb513c392b437153aa2c5f6683240`, published 24.04.2025) and
+verifies every file against Hugging Face's published SHA-256 checksums. The revision is fixed in the code. therefore the source cannot silently change upstream.
 
 **Unit and relations.** One source record is one ruling (judgment or order)
-with its text, metadata and unique `judgment_id`. Docket numbers are not
-unique because one case can produce multiple rulings (e.g. a fee order and a
-judgment). An appealed case produces records at both instances that reference
-each other by identifier in their related-rulings metadata. Remanded cases can
-pass through WSA and NSA more than once.
+with its text, metadata and unique `judgment_id`. An appealed case produces records
+at both instances that reference each other by identifier in their related-rulings metadata.
+Remanded cases can pass through WSA and NSA more than once.
 
 **Scope.** Two-instance administrative courts began operating in 2004; earlier
 records belong to the former single-instance NSA and a few other bodies. Annex
@@ -261,135 +231,29 @@ A contains the full data dictionary.
 **Selection chain.** Cases drop out at five stages; the first four occur before
 the data reach our pipeline:
 
-1. *WSA decides the complaint by judgment.* Complaints rejected or terminated
+1. WSA decides the complaint by judgment. Complaints rejected or terminated
    by procedural order produce no judgment.
-2. *The judgment is published in CBOSA and captured in `JuDDGES/pl-nsa`.*
-   Quantified under Coverage below.
-3. *A party files a cassation appeal.* This choice is strategic, depending on
+2. The judgment is published in CBOSA and captured in `JuDDGES/pl-nsa`.
+3. A party files a cassation appeal. This choice is strategic, depending on
    costs and expected probability of success; unappealed judgments never get an
    outcome.
-4. *NSA decides the appeal by judgment before 5 March 2025.* Withdrawn or
-   rejected appeals end by order and stay outside the dataset. Appeals still
-   pending on 5 March 2025 have no outcome yet; because appeals take roughly
+4. NSA decides the appeal by judgment before 05.03.2025.* Withdrawn or
+   rejected appeals end by order and stay outside the dataset. Appeals
+   pending on 05.03.2025 have no outcome yet; because appeals take roughly
    two years (sometimes over four), most recent judgments drop out here.
-5. *Our pipeline filters* (section 5).
+5. Our pipeline filters (section 5).
 
-The table below shows steps 3–5 combined: the share of source WSA judgments
-entering our dataset by year. Up to 2020 this approximates the
-appealed-and-decided share (~25–29%); after 2020 it drops steeply due to
-pending appeals.
+For WSA judgments of 2010–2020, about a quarter end up in the dataset, roughly
+the share that is appealed and decided. For later years the share falls (8% for
+2023, 1.6% for 2024) because appeals take about two years and many were still
+pending (`results/report-appeal-share-by-year.csv`).
 
-<!-- BEGIN table:appeal-share-by-year -->
-| year of the WSA judgment | WSA judgments in the source | in the dataset | share |
-| ---: | ---: | ---: | ---: |
-| 2004 | 35,837 | 5,147 | 14.4% |
-| 2005 | 38,333 | 8,253 | 21.5% |
-| 2006 | 37,209 | 7,565 | 20.3% |
-| 2007 | 36,701 | 7,408 | 20.2% |
-| 2008 | 36,060 | 7,327 | 20.3% |
-| 2009 | 38,359 | 8,718 | 22.7% |
-| 2010 | 41,897 | 10,400 | 24.8% |
-| 2011 | 45,198 | 11,365 | 25.1% |
-| 2012 | 47,525 | 12,404 | 26.1% |
-| 2013 | 51,217 | 14,298 | 27.9% |
-| 2014 | 53,191 | 14,770 | 27.8% |
-| 2015 | 56,157 | 15,341 | 27.3% |
-| 2016 | 56,503 | 14,540 | 25.7% |
-| 2017 | 57,036 | 15,688 | 27.5% |
-| 2018 | 51,363 | 14,568 | 28.4% |
-| 2019 | 50,835 | 14,450 | 28.4% |
-| 2020 | 45,310 | 12,945 | 28.6% |
-| 2021 | 54,568 | 12,420 | 22.8% |
-| 2022 | 54,374 | 7,637 | 14.0% |
-| 2023 | 53,050 | 4,370 | 8.2% |
-| 2024 | 49,580 | 801 | 1.6% |
-| 2025 | 7,637 | 0 | 0.0% |
-
-*Source: `results/report-appeal-share-by-year.csv`, written by `nsa-report`.*
-<!-- END table:appeal-share-by-year -->
-
-**Coverage.** Administrative courts publish their own official statistics
-(replacing the Ministry of Justice statistics used for common courts). We cross-checked `JuDDGES/pl-nsa` and our final dataset against NSA's annual statistical tables ([statystyki-wsa](https://www.nsa.gov.pl/dokumenty/statystyki-wsa/), [statystyki-nsa](https://www.nsa.gov.pl/dokumenty/statystyki-nsa/)) and annual reports (*Informacja o działalności sądów administracyjnych*) along three axes: WSA totals, NSA chamber × year cells, and individual WSA court × year cells.
-
-*1. First-instance WSA judgments (`SA` + `SAB`, 2018–2024).* Official WSA
-tables (`ruch_spraw_wsa_<year>.xls`, sheet *za 12 miesięcy*) count in-camera
-judgments separately (*na posiedzeniu niejawnym*, *z tego wyrokiem*), while
-hearing dispositions (*na rozprawie*) include a small number of orders. Their
-sum is a tight upper bound on official judgments. Over 2018–2024 the source
-captures 95.7% of that bound (95.5%–96.9% in 2018–2022; 94.1%–94.2% in
-2023–2024, matching the dataset card's note on missing recent rulings).
-
-<!-- BEGIN table:coverage-wsa -->
-| year | official WSA dispositions (SA + SAB) | WSA judgments in source | coverage |
-| --- | ---: | ---: | ---: |
-| 2018 | 53,201 | 51,363 | 96.5% |
-| 2019 | 52,471 | 50,835 | 96.9% |
-| 2020 | 47,469 | 45,310 | 95.5% |
-| 2021 | 56,695 | 54,568 | 96.2% |
-| 2022 | 56,277 | 54,374 | 96.6% |
-| 2023 | 56,374 | 53,050 | 94.1% |
-| 2024 | 52,622 | 49,580 | 94.2% |
-| 2018–2024 | 375,109 | 359,080 | 95.7% |
-
-*Source: `results/report-coverage-wsa.csv`, written by `nsa-report`.*
-<!-- END table:coverage-wsa -->
-
-*2. NSA cassation merits by chamber × year (2018–2024).* Official NSA tables
-(`2_skargi_kasacyjne_od_orzeczen_sadu_i_instancji_<year>_-_wg_wsa.xls`, sheets
-`IO` = General Administrative `OSK`, `IF` = Financial `FSK`, `IG` = Commercial
-`GSK`) report appeals granted (*uwzględniono*) and dismissed (*oddalono*).
-Comparing them against all NSA merits judgments extracted by `nsa-pairs`:
-
-<!-- BEGIN table:coverage-nsa -->
-| year | chamber | official merits | source merits | coverage | official granted share | source granted share |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 2018 | general | 6,316 | 5,593 | 88.6% | 19.8% | 19.1% |
-| 2018 | financial | 5,417 | 5,365 | 99.0% | 22.6% | 21.9% |
-| 2018 | commercial | 3,910 | 3,784 | 96.8% | 17.9% | 16.9% |
-| 2019 | general | 6,222 | 5,532 | 88.9% | 22.3% | 18.8% |
-| 2019 | financial | 5,204 | 5,169 | 99.3% | 23.2% | 22.6% |
-| 2019 | commercial | 3,760 | 3,584 | 95.3% | 23.2% | 21.1% |
-| 2020 | general | 5,637 | 4,928 | 87.4% | 23.0% | 20.5% |
-| 2020 | financial | 3,888 | 3,800 | 97.7% | 23.1% | 23.0% |
-| 2020 | commercial | 2,341 | 2,253 | 96.2% | 20.6% | 19.7% |
-| 2021 | general | 5,059 | 4,385 | 86.7% | 23.7% | 20.1% |
-| 2021 | financial | 4,325 | 4,275 | 98.8% | 24.0% | 23.4% |
-| 2021 | commercial | 2,750 | 2,596 | 94.4% | 22.1% | 20.3% |
-| 2022 | general | 6,316 | 5,716 | 90.5% | 22.7% | 20.3% |
-| 2022 | financial | 5,575 | 5,527 | 99.1% | 22.4% | 21.7% |
-| 2022 | commercial | 3,136 | 2,981 | 95.1% | 18.6% | 17.3% |
-| 2023 | general | 8,145 | 7,462 | 91.6% | 22.1% | 19.6% |
-| 2023 | financial | 6,066 | 6,021 | 99.3% | 22.8% | 22.5% |
-| 2023 | commercial | 4,655 | 4,471 | 96.0% | 16.3% | 15.7% |
-| 2024 | general | 9,905 | 9,002 | 90.9% | 18.9% | 16.3% |
-| 2024 | financial | 5,331 | 5,230 | 98.1% | 23.5% | 23.1% |
-| 2024 | commercial | 4,168 | 4,050 | 97.2% | 18.1% | 17.6% |
-| 2018–2024 | all | 108,126 | 101,724 | 94.1% | 21.5% | 20.0% |
-
-*Source: `results/report-coverage-nsa.csv`, written by `nsa-report`.*
-<!-- END table:coverage-nsa -->
-
-Overall, `JuDDGES/pl-nsa` covers 94.1% of official NSA merits dispositions in
-2018–2024 (101,724 of 108,126), but coverage differs markedly by chamber:
-
-- **Financial (`FSK`):** near-complete at 97.7%–99.3%; granted share within
-  0.1–0.7 pp of official figures.
-- **Commercial (`GSK`):** 94.4%–97.2%; granted share gap 0.5–2.1 pp.
-- **General Administrative (`OSK`):** 86.7%–91.6%; granted share 2.5–3.6 pp
-  below official figures (e.g. 18.8% vs 22.3% in 2019).
-
-The overall 1.5 pp gap (21.5% official vs 20.0% source) has two causes: first,
-official tables count partial reversals as granted (*uwzględniono*), whereas
-we code them as `mixed` (1.1% of judgments) and omit them from the binary
-share—explaining most of the small gap in `FSK` and `GSK`. Second, in `OSK`
-about 10% of volume is missing and the outcome gap is ~3 pp, indicating
-non-random omission of some `OSK` categories from CBOSA (section 8).
-
-*3. Dataset coverage by WSA court × year (2015, 2017, 2019, 2021).* To verify
-both pre-2018 years and individual court coverage, we also transcribed the
-per-court tables from NSA's annual reports for four benchmark years (64
-court-year cells; `docs/sources/nsa-annual-reports-cassation.csv`, with source
-URLs and page numbers) and compared both the source and our final dataset:
+**Coverage.** NSA's annual reports (*Informacja o działalności sądów
+administracyjnych*) count the appeals NSA granted and dismissed each year, by the
+WSA whose judgment was appealed. We transcribed these tables for 2015, 2017,
+2019 and 2021 (64 court-year cells, `docs/sources/nsa-annual-reports-cassation.csv`,
+with the URL and page of each) and counted the source and our dataset the same
+way:
 
 | NSA ruling in | appeals granted or dismissed: NSA reports | in the source | in our dataset | granted share: NSA reports | source | dataset |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -398,34 +262,28 @@ URLs and page numbers) and compared both the source and our final dataset:
 | 2019 | 15,186 | 14,086 | 13,707 | 22.8% | 20.7% | 20.8% |
 | 2021 | 12,134 | 11,128 | 10,617 | 23.4% | 21.4% | 21.5% |
 
-*Source: `results/coverage-official-by-year.csv`,
-`results/coverage-source-split.csv`; per court:
-`results/coverage-official-by-court.csv`.*
+*Source: `results/coverage-official-by-year.csv`, `results/coverage-source-split.csv`;
+per court: `results/coverage-official-by-court.csv`.*
 
-This confirms that **our final dataset holds 88–92% of officially decided
-appeals overall, and 81–96% in every individual court and year**. Most of the
-loss occurs in the source (91–94% of official counts), while our pipeline
-filters retain 95–97% of the source and do not distort the granted share
-(already 1–2 pp low in the source: 84–89% of granted appeals are present vs
-93–96% of dismissed ones).
+What this shows:
 
-*Limits of the comparison:*
+- **The dataset holds 88–92% of officially decided appeals**, and 81–96% in each
+  court and year.
+- **Most of the loss is in the source** (91–94% of the official count); our
+  filters keep 95–97% of what the source has.
+- **Granted appeals are missing more often**, already in the source (84–89%
+  present against 93–96% of dismissed ones). The success rate is therefore 1–2
+  points too low, and our filters do not change it. We do not know why: granted
+  appeals may be published less completely, or the reports may count one
+  judgment that grants several appeals several times.
 
-- Official WSA hearing totals include a few orders, so true WSA coverage is
-  slightly above 95.7%.
-- Official NSA tables count disposed appeals, whereas CBOSA stores ruling
-  documents (`judgment_id`); joined or split appeals cause minor differences.
-- Official "disposed of otherwise" figures contradict themselves across tables
-  (e.g. in 2021: 778 in prose vs 4,926 in the table), so we compare only
-  granted and dismissed merits rulings.
-- Official tables do not separate unpublished statements of reasons from
-  statements never written, and do not cross-tabulate individual WSA courts by
-  NSA chamber.
-- Pre-2018 chamber spreadsheets use different layouts, so chamber-level
-  coverage before 2018 is unknown.
+**What we cannot compare.** The reports count appeals, we count judgments. Their
+"disposed of otherwise" figures contradict themselves (2021: 778 in the text,
+4,926 in the table), so we compare only granted and dismissed appeals. The court
+tables are not broken down by NSA chamber.
 
-**Population.** Our conclusions apply to WSA judgments from 2004 onward with a
-published statement of reasons against which a cassation appeal was filed and
+**Population.** Our conclusions apply to WSA judgments from 2004 on, with a
+published statement of reasons, against which a cassation appeal was filed and
 decided by NSA on the merits before 5 March 2025, where the NSA judgment refers
 to a single WSA judgment; for judgments after mid-2020, only to appeals decided
 faster than usual.
@@ -624,9 +482,20 @@ deciding the complaint itself, or also annulling the authority's act). It is
   classed as *mixed* with no binary label.
 - Several appeals against one WSA judgment are decided together, one granted
   and another dismissed (230 judgments; [decisions.md](decisions.md)): classed as
-  *mixed* as the cautious choice (counting them as granted is also defensible).
+  *mixed* as the cautious choice (determining which party's appeal succeeded
+  requires reading the full ruling, though counting them as granted is also
+  defensible).
 - NSA does not decide on the merits (reopened or discontinued proceedings,
   rejected appeal, rectification): classed as *other* and excluded.
+
+We deliberately leave *mixed* rows unlabelled rather than modelling a third
+class or merging them into *granted*: the category is both rare (1.1%, 2,526
+rows) and heterogeneous (combining partial reversals and split multi-appeal
+outcomes produced in several distinct ways). Counting them as granted was
+considered and rejected: a partial reversal can change the key point of a case
+or only a minor one, such as the costs, and the operative part does not say
+which. Counting only full reversals keeps the positive class unambiguous. The
+rows stay in the dataset with `nsa_outcome = "mixed"`.
 
 **How it is read.** From the metadata field `decision` of the NSA record,
 populated by court staff with short phrases such as "Oddalono skargę
@@ -700,13 +569,6 @@ treat these cases as label noise.
 (as well as 2004–2005 rulings where metadata were entered less consistently).
 Because `mixed` rows are rare (1.1%) and excluded from binary labels, these
 edge cases cannot change our headline conclusions.
-
-**Why only full reversals count as granted.** We considered counting any
-change by NSA as granted, so that `mixed` would join the positive class. We
-decided against it: a partial reversal can change the key point of a case or
-only a minor one, such as the costs, and the operative part does not say which.
-Counting only full reversals keeps the positive class unambiguous, and the cost
-is small: `mixed` outcomes are 1.1% of the rows.
 
 ### Other variables of the main analysis
 
