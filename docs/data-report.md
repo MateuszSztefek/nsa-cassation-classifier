@@ -145,12 +145,13 @@ until confirmed to be determinable at filing, the *NSA chamber*.
    per court, per half-year, and per WSA ruling (to verify whether text adds signal
    beyond recovering who appealed).
 
-**Evaluation rules.** All choices happen on validation data; test data is
-scored once.
+**Evaluation rules.** All choices happen on the validation data; the test data
+are scored once.
 
 - **Primary metric: AUC**, the probability that the model ranks a random
   granted appeal above a random dismissed one (0.5 is guessing, 1 is perfect).
-  It requires no threshold and is not dependent on the overall success rate which may drift.
+  It requires no threshold and does not depend on the overall success rate,
+  which drifts.
 - **Secondary metrics:** average precision (useful for picking likely winners; the constant
   scores 0.194), and the Brier score with a calibration plot (does "30%" mean 30%?).
 - **Uncertainty:** 95% bootstrap intervals, resampling whole court-months because similar rulings from one
@@ -188,14 +189,14 @@ Part II follows the structure of *Datasheets for Datasets* (Gebru et al. 2021).
 
 ## 3. Source and download
 
-**Source.** All rulings originate from the Central Database of Administrative
+**Source.** All rulings come from the Central Database of Administrative
 Court Rulings (Centralna Baza Orzeczeń Sądów Administracyjnych, CBOSA),
 published by NSA at [orzeczenia.nsa.gov.pl](https://orzeczenia.nsa.gov.pl). We
 did not scrape the portal ourselves; we use
 [JuDDGES/pl-nsa](https://huggingface.co/datasets/JuDDGES/pl-nsa) on Hugging
 Face, a copy compiled by the JuDDGES project at Wrocław University of Science
 and Technology under a CC BY 4.0 license. According to its dataset card, the
-project harvested rulings day by day with their metadata up to 5 March 2025 and
+project downloaded rulings day by day with their metadata up to 5 March 2025 and
 notes that "some recent documents may be missing".
 
 **Why not SAOS.** The project initially used common-court judgments from SAOS
@@ -203,13 +204,13 @@ notes that "some recent documents may be missing".
 data. An audit of its coverage showed that SAOS contains only a few percent of
 cases, with publication controlled by individual courts and judges. A sample
 selected that way cannot support claims about appeals in general, so we
-pivoted to administrative courts, whose public database is far more complete
+moved to administrative courts, whose public database is far more complete
 (section 4). The SAOS pipeline and its source-quality report are in the
 [saos-appeal-classifier](https://github.com/MateuszSztefek/saos-appeal-classifier) repository.
 
 **Download.** The full dataset was downloaded on 10 December 2026 via
 `nsa-download` (`src/nsa_cassation/data/download.py`) with no query or filter.
-The script retrieves all 46 files of a fixed revision
+The script fetches all 46 files of a fixed revision
 (`595f2301210eb513c392b437153aa2c5f6683240`, published 24 April 2025) and
 verifies every file against Hugging Face's published SHA-256 checksums. The
 revision is fixed in the code, so the source cannot silently change upstream.
@@ -431,15 +432,15 @@ the opening pages unless chunked.
 
 | Dimension | Problem found | Scale and affected groups | Consequence |
 | --- | --- | --- | --- |
-| Completeness | Keywords and cited provisions mostly missing in early years | Filled in 31% of judgments from 2004–2007 (28,373, all in `train`), 96% from 2008 | Missing keyword in `train` marks older years; models receive missing-value indicators and check retrains on 2008+ only |
+| Completeness | Keywords and cited provisions mostly missing in early years | Filled in 31% of judgments from 2004–2007 (28,373, all in `train`), 96% from 2008 | A missing keyword in `train` marks older years; models receive missing-value indicators and one check retrains on 2008+ only |
 | Completeness | Case code and WSA decision often missing in 2004 | 34% and 23% missing in 2004 (≥99% filled from 2005) | Early gaps affect `train` only |
 | Consistency | Asterisk prefix in `wsa_decision`, meaning unknown | 13,722 rows (6.2%, 3–9% per year) | Granted share 23.4% against 21.8%, so not a hidden outcome; the asterisk is removed before reading the ruling |
 | Consistency | Contradictory dates | 1 complaint dated after its WSA judgment; 8 pairs with NSA before WSA (removed) | Negligible |
-| Uniqueness | -- | Zero duplicate `judgment_id`s; 37 agreeing duplicates reduced to earliest; 1,293 conflicting outcomes removed (section 5) | -- |
+| Uniqueness | – | Zero duplicate `judgment_id`s; 37 agreeing duplicates reduced to earliest; 1,293 conflicting outcomes removed (section 5) | – |
 | Uniqueness | Series of near-identical statements of reasons (mass litigation) | 50,395 rows (22.9%) in 14,407 groups; 98% of groups from one court within three months; only 11 `test` rows have a near-duplicate in `train` | The time split keeps series apart; intervals resample whole court-months |
 | Correctness | Note on NSA's later ruling inside the WSA operative part ("W dniu … NSA uchylił wyrok…") | 80 rows, all 2004–2007 (`train`), 77 of them granted | Removed before modelling by `eda.strip_nsa_note` (tested; finds all 80 and nothing else) |
 | Timeliness | Pending appeals and unpublished reasons after mid-2020 | Judgments from mid-2020 on (sections 4, 5) | Kept out of the main analysis |
-| Correctness | Pairing and outcome label accuracy | Operative part confirms 99.6% of pairs (section 5); label validated against operative parts on 300 rows (section 7) | -- |
+| Correctness | Pairing and outcome label accuracy | Operative part confirms 99.6% of pairs (section 5); label validated against operative parts on 300 rows (section 7) | – |
 
 *Sources: `results/eda-fill-by-year.csv`, `results/eda-quality-checks.csv`.*
 
@@ -496,8 +497,8 @@ cassation judgments (the 0.2% empty records are excluded).
 **What has been checked.** Unit tests cover the text rules on real source
 strings, and pairing was verified against operative parts (section 5). To check
 label accuracy directly against the rulings themselves, we drew a stratified
-sample of 300 judgments—100 labelled `dismissed`, 100 `granted`, 50 `mixed`,
-and 50 with rare `decision` texts (shared by ≤20 rows)—and coded them from the
+sample of 300 judgments: 100 labelled `dismissed`, 100 `granted`, 50 `mixed`,
+and 50 with rare `decision` texts (shared by ≤20 rows). Each was coded from the
 NSA operative part (`sentencja`), blind to the rule's output (instructions in
 [label-validation.md](label-validation.md)).
 
