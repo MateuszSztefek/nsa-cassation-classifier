@@ -405,17 +405,15 @@ the opening pages unless chunked.
 
 | Dimension | Problem found | Scale and affected groups | Consequence |
 | --- | --- | --- | --- |
-| Completeness | Keywords and cited provisions mostly missing in early years | Filled in 31% of 2004–2007 rows (28,373, `train` only) vs 96% from 2008+; overall missingness 12.6% (`wsa_keywords`), 12.5% (`wsa_legal_bases`), 99.2% (`wsa_thesis`), 99.8% (`wsa_dissenting_opinion`) | Missingness in `train` marks older years; models receive missing-value indicators and a check retrains on 2008+ only |
-| Completeness | Case code and WSA decision often missing in 2004; missing statements of reasons in 2021+ | 34% and 23% missing in 2004 (≥99% filled from 2005; overall 1.1% and 0.6%); 4,160 paired WSA rulings lack reasons (3,707 from 2021+); 5,331 NSA rulings lack a WSA link (68% in 2004–2010); 553 (0.2%) lack `nsa_decision` | Early gaps affect `train` only; missing reasons fall in `recent` and are dropped |
-| Consistency | Asterisk prefix in `wsa_decision`, free-text variants in `nsa_decision`, early docket formats | 13,722 dataset rows (6.2%, 3–9% per year) start with an unexplained `*` in `wsa_decision` (granted share 23.4% vs 21.8%, so not an outcome leak); `nsa_decision` has 727 distinct text variants; 4,786 NSA dockets from 2004–2005 omit the division numeral (`FSK 230/04`) | Stripped/normalised by unit-tested rules in `eda.py`, `labels.py` and `dockets.py` |
-| Consistency | Contradictory dates | 1 complaint dated after its WSA judgment; 8 pairs with NSA before WSA (dropped) | Negligible |
-| Uniqueness | Multiple NSA rulings on one WSA judgment | Zero duplicate `judgment_id`s; 37 agreeing duplicates reduced to earliest; 1,293 conflicting outcomes dropped (section 5) | Resolved cleanly in `nsa-pairs` |
-| Timeliness | Pending appeals and unpublished reasons after mid-2020 | Source ends 5 March 2025; median appeal takes 1.7 years (99th percentile 4.7 years for 2012–2018 judgments) | Post-June 2020 rows isolated in `recent` |
-| Correctness | Pairing and outcome label accuracy | Operative part confirms 99.6% of pairs (section 5); label validated against operative parts on 300 rows (section 7) | Binary label error bound <1.5% |
+| Completeness | Keywords and cited provisions mostly missing in early years | Filled in 31% of judgments from 2004–2007 (28,373, all in `train`), 96% from 2008 | Missing keyword in `train` marks older years; models receive missing-value indicators and check retrains on 2008+ only |
+| Completeness | Case code and WSA decision often missing in 2004 | 34% and 23% missing in 2004 (≥99% filled from 2005) | Early gaps affect `train` only |
+| Consistency | Asterisk prefix in `wsa_decision`, meaning unknown | 13,722 rows (6.2%, 3–9% per year) | SGranted share 23.4% against 21.8%, so not a hidden outcome; the asterisk is removed before reading the ruling |
+| Consistency | Contradictory dates | 1 complaint dated after its WSA judgment; 8 pairs with NSA before WSA (removed) | Negligible |
+| Uniqueness | -- | Zero duplicate `judgment_id`s; 37 agreeing duplicates reduced to earliest; 1,293 conflicting outcomes removed (section 5) | -- |
+| Timeliness | Pending appeals and unpublished reasons after mid-2020 | SJudgments from mid-2020 on (sections 4, 5) | Kept out of the main analysis |
+| Correctness | Pairing and outcome label accuracy | Operative part confirms 99.6% of pairs (section 5); label validated against operative parts on 300 rows (section 7) | -- |
 
-*Sources: `results/eda-fill-by-year.csv`, `results/eda-quality-checks.csv`,
-`results/report-record-flow.csv`, `results/report-pairing-check.csv`,
-`results/report-outcomes.csv` and Annex A.*
+*Sources: `results/eda-fill-by-year.csv`, `results/eda-quality-checks.csv`.
 
 ## 7. Measurement
 
