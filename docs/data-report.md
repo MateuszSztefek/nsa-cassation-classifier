@@ -85,7 +85,7 @@ shown to cause the outcome.
 | Unit | A WSA judgment against which a cassation appeal was filed (one row of the dataset) |
 | Population | WSA judgments from 1 January 2019 to 30 June 2020 whose appeal NSA decided on the merits with a clear outcome (*granted* or *dismissed*): the test data, 19,223 judgments, 19.4% granted. Models learn from judgments of 2004–2018. |
 | Quantity | Area under the ROC curve (ROC-AUC) of the predicted probability of reversal on the test data, with a 95% confidence interval. |
-| Contrast |  	The same AUC for two baselines: a constant, and a rule using the WSA ruling and the subject of the case (section 2) |
+| Contrast | The same AUC for two baselines: a constant, and a rule using the WSA ruling and the subject of the case (section 2) |
 
 **Target population vs data.** We would want predictions for *every* WSA judgment—or at least every cassation appeal at the moment it is filed. The data cover less: appeals withdrawn or rejected without a judgment, appeals with a mixed outcome, and NSA judgments that cannot be linked to a WSA judgment are missing (section 4). Because the choice to appeal is strategic, our conclusions apply strictly to *appealed* judgments decided on the merits with a clear outcome, and say nothing about judgments nobody appealed.
 
@@ -94,11 +94,11 @@ shown to cause the outcome.
 This is a first plan and may change.
 
 **When the prediction is made.** A cassation appeal is filed within 30 days of
-receiving the WSA judgment with its justification (art. 177 of the Act
+receiving the WSA judgment with its statement of reasons (art. 177 of the Act
 on Proceedings before Administrative Courts). At that moment the party has the
 full WSA judgment and nothing from NSA, so only `wsa_*` variables known on
 judgment day are allowed as inputs. Data are split strictly by WSA judgment
-date: `train` (2004–2017), `validation` (2018), and `test` (01.2019–06.2020). The `recent`
+date: `train` (2004–2017), `validation` (2018), and `test` (January 2019–June 2020). The `recent`
 split (July 2020 onward) is excluded from main results. Two useful facts are
 absent from the inputs: *who* appealed (the complainant or the authority) and,
 until confirmed to be determinable at filing, the *NSA chamber*.
@@ -133,7 +133,7 @@ until confirmed to be determinable at filing, the *NSA chamber*.
 3. **Metadata model.** Logistic regression on metadata: court, year, repertory,
    challenged authority, keywords, cited provisions, lengths and durations.
 4. **Text model.** Logistic regression on word frequencies (TF-IDF) of the judgment,
-   alone with the metadata. A Polish language model is an extension if time allows;
+   alone and with the metadata. A Polish language model is an extension if time allows;
    it reads only the first pages of a long text.
 5. **Subgroup evaluation.** The chosen model by NSA chamber, for inaction cases,
    per court, per half-year, and per WSA ruling (to verify whether text adds signal
@@ -204,8 +204,9 @@ pivoted to administrative courts, whose public database is far more complete
 **Download.** The full dataset was downloaded on 10 December 2026 via
 `nsa-download` (`src/nsa_cassation/data/download.py`) with no query or filter.
 The script retrieves all 46 files of a fixed revision
-(`595f2301210eb513c392b437153aa2c5f6683240`, published 24.04.2025) and
-verifies every file against Hugging Face's published SHA-256 checksums. The revision is fixed in the code. therefore the source cannot silently change upstream.
+(`595f2301210eb513c392b437153aa2c5f6683240`, published 24 April 2025) and
+verifies every file against Hugging Face's published SHA-256 checksums. The
+revision is fixed in the code, so the source cannot silently change upstream.
 
 **Unit and relations.** One source record is one ruling (judgment or order)
 with its text, metadata and unique `judgment_id`. An appealed case produces records
@@ -238,9 +239,9 @@ the data reach our pipeline:
 3. A party files a cassation appeal. This choice is strategic, depending on
    costs and expected probability of success; unappealed judgments never get an
    outcome.
-4. NSA decides the appeal by judgment before 05.03.2025.* Withdrawn or
+4. NSA decides the appeal by judgment before 5 March 2025. Withdrawn or
    rejected appeals end by order and stay outside the dataset. Appeals
-   pending on 05.03.2025 have no outcome yet; because appeals take roughly
+   pending on 5 March 2025 have no outcome yet; because appeals take roughly
    two years (sometimes over four), most recent judgments drop out here.
 5. Our pipeline filters (section 5).
 
@@ -274,14 +275,20 @@ What this shows:
   filters keep 95–97% of what the source has.
 - **Granted appeals are missing more often**, already in the source (84–89%
   present against 93–96% of dismissed ones). The success rate is therefore 1–2
-  points too low, and our filters do not change it. We do not know why: granted
-  appeals may be published less completely, or the reports may count one
-  judgment that grants several appeals several times.
+  points too low, and our filters do not change it. Separate chamber-level
+  tables from NSA for 2018–2024 (`results/report-coverage-nsa.csv`, 94.1%
+  source coverage overall) pinpoint the gap: Financial (`FSK`) is 97.7–99.3%
+  complete and Commercial (`GSK`) is 94.4–97.2% complete, whereas General
+  Administrative (`OSK`) is only 86.7–91.6% complete with a 2.5–3.6 pp granted
+  share gap (~1 pp because official tables count partial reversals as granted
+  while we code them `mixed`, and 1.5–2.5 pp from non-random omission in
+  `OSK`; section 8).
 
 **What we cannot compare.** The reports count appeals, we count judgments. Their
 "disposed of otherwise" figures contradict themselves (2021: 778 in the text,
-4,926 in the table), so we compare only granted and dismissed appeals. The court
-tables are not broken down by NSA chamber.
+4,926 in the table), so we compare only granted and dismissed appeals. The
+annual-report court tables are not broken down by NSA chamber, and chamber
+spreadsheets before 2018 use different layouts.
 
 **Population.** Our conclusions apply to WSA judgments from 2004 on, with a
 published statement of reasons, against which a cassation appeal was filed and
