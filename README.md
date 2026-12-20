@@ -48,7 +48,15 @@ loading another one gives a warning. To keep data on another drive, set the
 
 ### Where to read next
 
-- [docs/data-report.md](docs/data-report.md): the data and research design report (draft).
+- [docs/data-report.md](docs/data-report.md): **the data and research design
+  report**. Its tables come from `uv run nsa-report` (sections 3–5, 7, 8, annex)
+  and from [notebooks/02_report_exploration.ipynb](notebooks/02_report_exploration.ipynb)
+  (sections 4 and 6), which writes the figures to `docs/img/` and the tables to
+  `results/`. Run the notebook after copying the dataset to reproduce them.
+  [notebooks/03_report_source_checks.ipynb](notebooks/03_report_source_checks.ipynb)
+  (sections 4 and 8) also needs the raw source (`nsa-download`, `nsa-pairs`), and
+  [notebooks/04_leak_checks.ipynb](notebooks/04_leak_checks.ipynb) (leakage and
+  near-identical texts, sections 2 and 6) needs the raw source for one check.
 - [docs/plan.md](docs/plan.md): what is done and what the report still needs.
 - [docs/decisions.md](docs/decisions.md): how the dataset is built and why.
 - [docs/label-validation.md](docs/label-validation.md): coding the label sample.

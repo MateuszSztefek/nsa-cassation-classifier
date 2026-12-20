@@ -169,8 +169,9 @@ def complaint_dismissed(wsa_decision: str | None) -> bool | None:
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
     """Add columns that most analyses need; every one comes from ``wsa_*`` inputs.
 
-    ``wsa_year``, ``wsa_court_short``, ``wsa_case_code``, ``wsa_case_group``
-    (first two digits of the code), ``wsa_complaint_dismissed``,
+    ``wsa_year``, ``wsa_court_short``, ``wsa_case_code``, ``wsa_case_symbol``
+    (first three digits, the basic subject symbol, e.g. ``611`` for taxes),
+    ``wsa_case_group`` (first two digits), ``wsa_complaint_dismissed``,
     ``wsa_days_in_court`` (filing to judgment), and, from the outcome side and
     for description only, ``nsa_year`` and ``appeal_days`` (WSA to NSA judgment).
     """
@@ -178,6 +179,7 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     out["wsa_year"] = out["wsa_date"].dt.year
     out["wsa_court_short"] = out["wsa_court"].str.replace(_COURT, "WSA", regex=True)
     out["wsa_case_code"] = out["wsa_case_type"].map(case_code)
+    out["wsa_case_symbol"] = out["wsa_case_code"].str[:3]
     out["wsa_case_group"] = out["wsa_case_code"].str[:2]
     out["wsa_complaint_dismissed"] = out["wsa_decision"].map(complaint_dismissed).astype("boolean")
     out["wsa_days_in_court"] = (out["wsa_date"] - out["wsa_submission_date"]).dt.days
@@ -280,6 +282,272 @@ def fill_rates(df: pd.DataFrame) -> pd.Series:
     return pd.Series({c: df[c].map(has_value).mean() for c in df.columns}).round(4)
 
 
+# --- the baseline rule (section 2 of the report) -------------------------------
+
+RULE_KEYS = ["wsa_case_symbol", "wsa_complaint_dismissed"]
+
+
+def baseline_rule(train: pd.DataFrame, min_n: int = 100) -> pd.DataFrame:
+    """Granted share per subject symbol x WSA ruling, learnt from labelled training rows.
+
+    One row per combination seen in ``train``: ``n``, ``granted``, its own
+    ``share``, and ``prediction``, which is the share itself if the combination
+    has at least ``min_n`` rows and otherwise the share of its WSA ruling alone
+    (``fallback`` is then True). Rows without a symbol or a ruling are not used.
+    """
+    rows = train.dropna(subset=RULE_KEYS)
+    table = _rates(rows.groupby(RULE_KEYS, observed=True))
+    by_ruling = rows.groupby("wsa_complaint_dismissed", observed=True)["label"].mean()
+    # map, not .loc: the ruling is True/False, which .loc would read as a mask.
+    ruling = table.index.get_level_values("wsa_complaint_dismissed").map(by_ruling)
+    table["fallback"] = table["n"] < min_n
+    table["prediction"] = table["share"].where(~table["fallback"], ruling.to_numpy())
+    return table[["n", "granted", "share", "fallback", "prediction"]]
+
+
+# --- the raw source ----------------------------------------------------------
+
+# What an NSA cassation judgment reviews, read from the opening of its operative
+# part ("... skargi kasacyjnej X od wyroku Wojewódzkiego Sądu Administracyjnego w ...").
+# Checked in this order; the first match wins.
+_REVIEWED = [
+    ("WSA judgment", re.compile(r"(od|na) wyrok\w* wojewódzkiego sądu administracyjnego")),
+    ("WSA order", re.compile(r"(od|na) postanowieni\w* wojewódzkiego sądu administracyjnego")),
+    (
+        "pre-2004 NSA judgment",
+        re.compile(r"(od|na) wyrok\w* naczelnego sądu administracyjnego|ośrod\w* zamiejscow"),
+    ),
+    ("WSA, other wording", re.compile(r"wojewódzkiego sądu administracyjnego")),
+]
+
+
+def reviewed_ruling(sentence: str | None) -> str:
+    """What an NSA cassation judgment reviews, from its operative part."""
+    if not isinstance(sentence, str) or not sentence.strip():
+        return "no operative part"
+    text = " ".join(sentence.split()).lower()
+    for name, pattern in _REVIEWED:
+        if pattern.search(text):
+            return name
+    return "other"
+
+
+# Some early WSA operative parts carry a note typed in after the appeal: at the
+# start, "W dniu 19 maja 2006r. NSA II FSK 727/05 uchylił wyrok do ponownego
+# rozpoznania W Y R O K ...", or at the end, "Na skutek skargi kasacyjnej ...
+# Naczelny Sąd Administracyjny ... uchylił zaskarżony wyrok". It tells the NSA
+# outcome, so it must not reach a model.
+_HEADING = re.compile(r"W\s+Y\s+R\s+O\s+K|\bWYROK\s+W\s+IMIENIU")  # the heading, in capitals
+# NSA by name, or a cassation docket number ("II FSK 462/05", "IFSK 1119/06").
+_NSA = re.compile(r"\bNSA\b|Naczeln\w*\s+Sąd\w*\s+Administracyjn|[OFG]SK\s*\d+/\d+", re.I)
+# A ruling in the past tense, including the typo "uchyli" and the participle "uchylony".
+_PAST_RULING = re.compile(
+    r"\b(uchylił|uchyliła|uchyli\b|uchylon|oddalił|oddaliła|umorzył|odrzucił)", re.I
+)
+# A note that the judgment became final ("ORZECZENIE STAŁO SIĘ PRAWOMOCNE").
+_FINALITY = re.compile(r"prawomocn", re.I)
+_TRAILING_NOTE = re.compile(
+    r"\s*Na\s+skutek\s+skargi\s+kasacyjnej\b[^.]{0,120}?"
+    r"(\bNSA\b|Naczeln\w*\s+Sąd\w*\s+Administracyjn)[\s\S]*$",
+    re.I,
+)
+_NOTE_MAX_CHARS = 400
+
+
+def _note_span(sentence: str) -> tuple[int, int] | None:
+    heading = _HEADING.search(sentence[: _NOTE_MAX_CHARS + 20])
+    if heading is not None and heading.start() > 0:
+        before = sentence[: heading.start()]
+        if (_NSA.search(before) and _PAST_RULING.search(before)) or _FINALITY.search(before):
+            return 0, heading.start()
+    trailing = _TRAILING_NOTE.search(sentence)
+    return (trailing.start(), len(sentence)) if trailing else None
+
+
+def nsa_note(sentence: str | None) -> str:
+    """A note added after judgment day (NSA's ruling, finality) to a WSA operative part, or ''."""
+    if not isinstance(sentence, str):
+        return ""
+    span = _note_span(sentence)
+    return sentence[span[0] : span[1]] if span else ""
+
+
+def strip_nsa_note(sentence: str | None) -> str | None:
+    """The WSA operative part without a note added after judgment day (see ``nsa_note``)."""
+    if not isinstance(sentence, str):
+        return sentence
+    span = _note_span(sentence)
+    return sentence[: span[0]] + sentence[span[1] :] if span else sentence
+
+
+# --- near-identical texts ----------------------------------------------------
+
+# Digits and punctuation differ between judgments of one series (dates, amounts,
+# docket numbers), so they are dropped before shingling.
+_NOT_WORDS = re.compile(r"[\d\[\]\.\,\;\:\(\)\"„”'\-–/§]+")
+_SPACES = re.compile(r"\s+")
+
+
+def _minhash_params(n_hashes: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(seed)
+    a = rng.integers(1, 2**61, n_hashes, dtype=np.uint64) | np.uint64(1)
+    b = rng.integers(0, 2**61, n_hashes, dtype=np.uint64)
+    return a, b
+
+
+def minhash_signature(
+    text: str | None, n_hashes: int = 32, max_chars: int = 20_000, seed: int = 1
+) -> np.ndarray | None:
+    """MinHash signature of the 32-byte shingles of a text's opening, or None if it is too short.
+
+    The text is cut to ``max_chars``, lower-cased and stripped of digits and
+    punctuation. A fixed 1/16 of the shingles is kept, so two signatures agree in
+    a share of positions that estimates the Jaccard similarity of the two texts.
+    """
+    clean = _SPACES.sub(" ", _NOT_WORDS.sub(" ", (text or "")[:max_chars].lower())).strip()
+    raw = clean.encode("utf-8")
+    if len(raw) < 200:
+        return None
+    padded = np.frombuffer(raw + b"\0" * 7, dtype=np.uint8)
+    words = np.lib.stride_tricks.sliding_window_view(padded, 8).copy().view(np.uint64).ravel()
+    n = len(raw) - 24
+
+    def rotate(x: np.ndarray, k: int) -> np.ndarray:
+        return x << np.uint64(k) | x >> np.uint64(64 - k)
+
+    with np.errstate(over="ignore"):
+        shingles = (
+            words[:n]
+            ^ rotate(words[8 : n + 8], 7)
+            ^ rotate(words[16 : n + 16], 13)
+            ^ rotate(words[24 : n + 24], 29)
+        )
+        shingles = shingles[(shingles * np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(60) == 0]
+        if len(shingles) < 8:
+            return None
+        a, b = _minhash_params(n_hashes, seed)
+        return (np.multiply.outer(shingles, a) + b).min(axis=0)
+
+
+def near_duplicate_groups(
+    signatures: list[np.ndarray | None], bands: int = 8, threshold: float = 0.8
+) -> np.ndarray:
+    """Group ids joining texts whose signatures agree in at least ``threshold`` of positions.
+
+    Candidates are texts that share one band of the signature (locality-sensitive
+    hashing); a text without a signature forms a group of its own. Very large
+    buckets (over 2,000 texts, boilerplate) are skipped.
+    """
+    n = len(signatures)
+    parent = np.arange(n)
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    have = [i for i, sig in enumerate(signatures) if sig is not None]
+    if not have:
+        return parent
+    width = len(signatures[have[0]]) // bands
+    for band in range(bands):
+        buckets: dict[bytes, list[int]] = {}
+        for i in have:
+            key = signatures[i][band * width : (band + 1) * width].tobytes()
+            buckets.setdefault(key, []).append(i)
+        for members in buckets.values():
+            if len(members) < 2 or len(members) > 2000:
+                continue
+            first = members[0]
+            for other in members[1:]:
+                if (signatures[first] == signatures[other]).mean() >= threshold:
+                    parent[find(first)] = find(other)
+    return np.array([find(i) for i in range(n)])
+
+
+def load_source(ids: Iterable[str], columns: list[str], raw: Path | None = None) -> pd.DataFrame:
+    """Records of the raw source with the given ``judgment_id`` values (needs ``nsa-download``)."""
+    import pyarrow as pa
+    import pyarrow.dataset as ds
+
+    source = ds.dataset((raw or config.NSA_RAW_DIR) / "data", format="parquet")
+    wanted = ds.field("judgment_id").isin(pa.array(list(ids), type=pa.string()))
+    return source.to_table(columns=columns, filter=wanted).to_pandas()
+
+
+# --- coverage against official statistics ----------------------------------
+
+OFFICIAL_STATISTICS = config.REPO_ROOT / "docs" / "sources" / "nsa-annual-reports-cassation.csv"
+
+# Court names in the source (locative case) -> names in NSA's annual reports.
+_COURT_CITY = {
+    "Białymstoku": "Białystok",
+    "Bydgoszczy": "Bydgoszcz",
+    "Gdańsku": "Gdańsk",
+    "Gliwicach": "Gliwice",
+    "Gorzowie Wlkp.": "Gorzów Wlkp.",
+    "Kielcach": "Kielce",
+    "Krakowie": "Kraków",
+    "Lublinie": "Lublin",
+    "Łodzi": "Łódź",
+    "Olsztynie": "Olsztyn",
+    "Opolu": "Opole",
+    "Poznaniu": "Poznań",
+    "Rzeszowie": "Rzeszów",
+    "Szczecinie": "Szczecin",
+    "Warszawie": "Warszawa",
+    "Wrocławiu": "Wrocław",
+}
+
+
+def court_city(wsa_court: str) -> str | None:
+    """City of a voivodeship administrative court, as NSA's annual reports name it."""
+    match = re.fullmatch(r"Wojewódzki Sąd Administracyjny we? (.+)", wsa_court.strip())
+    return _COURT_CITY.get(match.group(1)) if match else None
+
+
+def official_coverage(df: pd.DataFrame, official: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Dataset rows against NSA's published counts, per year of the NSA ruling and WSA court.
+
+    ``official`` holds, per ``report_year`` and ``wsa``, the cassation appeals NSA
+    granted and dismissed (default: the transcribed annual reports). Only the
+    granted and dismissed counts are compared: the reports count disposals in
+    other ways inconsistently between their text and tables.
+    """
+    if official is None:
+        official = pd.read_csv(OFFICIAL_STATISTICS)
+    rows = df.assign(report_year=df["nsa_date"].dt.year, wsa=df["wsa_court"].map(court_city))
+    counts = (
+        rows.groupby(["report_year", "wsa", "nsa_outcome"])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(columns=["granted", "dismissed", "mixed"], fill_value=0)
+        .add_prefix("dataset_")
+    )
+    out = official.set_index(["report_year", "wsa"])[["granted", "dismissed"]].add_prefix(
+        "official_"
+    )
+    out = out.join(counts, how="left").fillna(0).astype("int64")
+    out["coverage"] = (out["dataset_granted"] + out["dataset_dismissed"]) / (
+        out["official_granted"] + out["official_dismissed"]
+    )
+    out["coverage_granted"] = out["dataset_granted"] / out["official_granted"]
+    out["coverage_dismissed"] = out["dataset_dismissed"] / out["official_dismissed"]
+    out["official_share"] = out["official_granted"] / (
+        out["official_granted"] + out["official_dismissed"]
+    )
+    out["dataset_share"] = out["dataset_granted"] / (
+        out["dataset_granted"] + out["dataset_dismissed"]
+    )
+    return out
+
+
+def fill_rates_by(df: pd.DataFrame, columns: list[str], by: str) -> pd.DataFrame:
+    """Share of rows with a value in each of ``columns``, per group of ``by``."""
+    return pd.DataFrame({key: fill_rates(part[columns]) for key, part in df.groupby(by)}).T
+
+
 # --- plots -------------------------------------------------------------------
 
 
@@ -303,15 +571,17 @@ def plot_granted(table: pd.DataFrame, title: str, baseline: float | None = None)
     edge = max(float(t["ci_high"].max()), baseline or 0.0)
     for y, n in enumerate(t["n"]):
         ax.text(edge * 1.03, y, f"n = {n:,}", va="center", fontsize=8, color=INK_MUTED)
+    xlabel = "share of cassation appeals granted"
     if baseline is not None:
         ax.axvline(baseline, color=ORANGE, lw=1.4, ls="--")
-        ax.set_title(f"dashed line: all rows, {baseline:.1%}", loc="right", fontsize=9)
+        # In the axis label, not a second title, so a long title cannot overlap it.
+        xlabel += f"\n(dashed line: all rows, {baseline:.1%})"
     ax.set_xlim(0, edge * 1.22)
     ax.xaxis.set_major_formatter(_percent)
     ax.grid(axis="x")
     ax.grid(False, axis="y")
     ax.set_title(title, pad=12)
-    ax.set_xlabel("share of cassation appeals granted")
+    ax.set_xlabel(xlabel)
     fig.tight_layout()
     return fig
 
