@@ -19,12 +19,9 @@ do not edit them by hand. Other tables and figures come from
   from 2004–2024, each paired with the NSA ruling on its appeal, taken from the
   public Central Database of Administrative Court Rulings (CBOSA). 21.9% of the
   binary-labelled appeals were granted.
-- **Coverage.** The source captures 95.7% of official WSA dispositions and
-  94.1% of official NSA merits dispositions in 2018–2024; our final dataset
-  holds 88–92% of officially decided appeals (81–96% across individual courts
-  in 2015–2021). Under-coverage is concentrated in the General Administrative
-  Chamber (`OSK`, 86.7–91.6%), leaving the dataset granted share 1–2 percentage
-  points below official totals.
+- **Coverage.** The dataset holds about 90% of the appeals that NSA officially
+  reports as decided. Granted appeals are slightly under-represented, so the
+  share of granted appeals is 1–2 points below the official figure.
 - **First findings.** The strongest signal is what the WSA decided: appeals
   succeed twice as often when the WSA ruled against the authority (34.4%) as
   when it dismissed the complaint (17.2%). The success rate drifts over time
