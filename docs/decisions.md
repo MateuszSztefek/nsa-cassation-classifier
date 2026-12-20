@@ -191,6 +191,14 @@ appeal and would give the outcome away: `finality` (whether the judgment is
 final) and `related_docket_numbers` (which points to the NSA judgment).
 `full_text` is left out because it repeats the other text fields.
 
+**Notes on the NSA ruling inside WSA texts.** 80 WSA operative parts from
+2004–2007 (all in `train`; 77 granted) carry a note typed in after the appeal,
+such as "W dniu 16 grudnia 2005r NSA uchylił wyrok do ponownego rozpoznania".
+The dataset keeps the source text unchanged; `eda.strip_nsa_note` removes the
+note and must be applied to `wsa_sentence` before modelling. Keywords and cited
+provisions were checked as well and show no leak: they are filled for 95–96% of
+appealed judgments whatever the outcome, and are not copied from NSA.
+
 **Worth knowing.** `wsa_decision`, what the WSA itself ruled, is a strong input:
 the appeal is granted in 17.1% of cases where the WSA dismissed the complaint and
 in 32.2% where it ruled otherwise. It says indirectly who appeals, the

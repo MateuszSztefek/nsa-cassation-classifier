@@ -13,8 +13,9 @@ do not edit them by hand. Other tables and figures come from
 
 - **Question.** Can we predict whether the Supreme Administrative Court (NSA)
   will grant a cassation appeal in full or dismiss it from the first-instance
-  judgment alone, and do better than simple baselines based on what the
-  first-instance court decided and what the case is about?
+  judgment alone, and do better than simple baselines that use only two facts:
+  whether the first-instance court dismissed the complaint, and the subject code
+  of the case?
 - **Data.** 220,415 judgments of the voivodeship administrative courts (WSA)
   from 2004–2024, each paired with the NSA ruling on its appeal, taken from the
   public Central Database of Administrative Court Rulings (CBOSA). 21.9% of the
@@ -27,9 +28,11 @@ do not edit them by hand. Other tables and figures come from
   when it dismissed the complaint (17.2%). The success rate drifts over time
   (16.0% to 28.6% by year), so models are trained on older judgments and tested
   on newer ones.
-- **Main risks.** Only appealed judgments have an outcome; metadata added after
-  the appeal could leak into the model; series of near-identical cases could
-  inflate results. Each risk has a planned check.
+- **Main risks.** Only appealed judgments have an outcome, so conclusions are
+  limited to appealed judgments. A check for information added after the appeal
+  found it in 80 old training texts, which are cleaned before modelling.
+  Near-identical judgments are common (23% of rows) but stay within one court
+  and period, so they hardly ever link training and test data.
 
 ## Terms
 
@@ -50,8 +53,9 @@ do not edit them by hand. Other tables and figures come from
 
 **Main question.** How well can we predict whether NSA grants a cassation
 appeal in full or dismisses it using only the WSA judgment under appeal, and
-how much better is that than a simple rule that knows only what the WSA decided
-and what the case is about?
+how much better is that than a simple rule that uses only two facts: whether
+the WSA dismissed the complaint (yes or no), and the three-digit subject code of
+the case?
 
 **Secondary questions.** (1) How much does the *text* of the judgment add to
 its structured metadata? (2) For which cases is prediction worse (NSA chamber,
@@ -170,6 +174,11 @@ scored once.
   court are not independent. With 3,721 granted and 15,502 dismissed test
   appeals, ROC-AUC is precise to roughly ±0.01 (Hanley and McNeil 1982).
 
+**Class imbalance.** About 22% of appeals in the training data are granted. We
+treat this through the choice of metrics (ROC-AUC, PR-AUC and Brier score, not
+accuracy) and by predicting probabilities rather than classes. We do not
+resample, since resampling distorts the predicted probabilities.
+
 **What would support or undermine the answer.** With 19,223 test judgments
 almost any tiny gain is statistically significant, so we pre-specify a
 practical threshold: **at least +0.02 ROC-AUC** over the lookup-rule baseline
@@ -185,11 +194,11 @@ example in the cassation grounds or later NSA case law).
 
 | Threat | Why it matters | Planned check |
 | --- | --- | --- |
-| Leakage and artefacts | `wsa_keywords` or `wsa_legal_bases` might be enriched after NSA rules; text could reference later steps | Enforce a `wsa_*` allow-list in code; compare fill rates between appealed and unappealed judgments; refit without keywords/legal bases; inspect top TF-IDF terms; check for NSA mentions in WSA text |
-| Series of near-identical cases | A model may memorise mass-litigation series rather than generalise | Re-evaluate after excluding test judgments that have a near-duplicate in `train` |
+| Leakage and artefacts | `wsa_keywords` or `wsa_legal_bases` might be enriched after NSA rules; text could reference later steps | **Done:** keywords and cited provisions are filled equally for granted and dismissed appeals (95.3% vs 96.3%) and their content is not copied from NSA; 80 WSA operative parts (2004–2007, `train` only) carry a note on NSA's ruling, which is removed before modelling (section 6). **Planned:** enforce a `wsa_*` allow-list in code; refit without keywords and cited provisions; inspect top TF-IDF terms |
+| Series of near-identical cases | A model may memorise mass-litigation series rather than generalise | **Done:** 23% of rows belong to groups of near-identical statements of reasons, 98% of them from one court within three months; only 11 of 19,436 `test` rows have a near-duplicate in `train` (section 6). **Planned:** court-month cluster bootstrap for intervals; re-evaluate without those 11 rows |
 | Temporal drift | Granted share falls from 22.9% (`train`) to 19.4% (`test`) | Compare full history vs recent rolling window; recalibrate on `validation`; report metrics per half-year |
 | Appeal selection | Only ~25% of WSA judgments are appealed and decided on the merits | Restrict all claims to appealed merits cases (sections 4 and 8) |
-| Label noise and `mixed` rulings | Outcome is parsed from staff-entered text; `mixed` rows (1.1%) are excluded | Verified on 300-row sample (section 7); only full reversals count as granted, because a partial reversal may concern a key or a minor point (section 7) |
+| Label noise and `mixed` rulings | Outcome is parsed from staff-entered text; `mixed` rows (1.1%) are excluded | **Done:** verified on a 300-row sample (section 7); only full reversals count as granted |
 
 ---
 
@@ -591,6 +600,8 @@ the opening pages unless chunked.
 | Consistency | Asterisk prefix in `wsa_decision`, free-text variants in `nsa_decision`, early docket formats | 13,722 dataset rows (6.2%, 3–9% per year) start with an unexplained `*` in `wsa_decision` (granted share 23.4% vs 21.8%, so not an outcome leak); `nsa_decision` has 727 distinct text variants; 4,786 NSA dockets from 2004–2005 omit the division numeral (`FSK 230/04`) | Stripped/normalised by unit-tested rules in `eda.py`, `labels.py` and `dockets.py` |
 | Consistency | Contradictory dates | 1 complaint dated after its WSA judgment; 8 pairs with NSA before WSA (dropped) | Negligible |
 | Uniqueness | Multiple NSA rulings on one WSA judgment | Zero duplicate `judgment_id`s; 37 agreeing duplicates reduced to earliest; 1,293 conflicting outcomes dropped (section 5) | Resolved cleanly in `nsa-pairs` |
+| Uniqueness | Series of near-identical statements of reasons (mass litigation, e.g. 436 customs-valuation cases at WSA Warsaw in 2004–2005) | 50,395 rows (22.9%) in 14,407 groups (median size 2); 98% of groups from one court within three months; outcome identical within 97% of groups; only 11 `test` rows have a near-duplicate in `train` | The time split keeps series apart; intervals use a court-month cluster bootstrap (`test` behaves like ~17,000 independent units, not 19,436) |
+| Correctness | Note on NSA's later ruling inside the WSA operative part ("W dniu … NSA uchylił wyrok…") | 80 rows, all 2004–2007 (`train`); 77 of them granted | An outcome leak in training data only; `eda.strip_nsa_note` removes it before modelling (tested; finds all 80 and nothing else). Keywords and cited provisions show no leak: filled for 95–96% of appealed judgments regardless of outcome, content not copied from NSA |
 | Timeliness | Pending appeals and unpublished reasons after mid-2020 | Source ends 5 March 2025; median appeal takes 1.7 years (99th percentile 4.7 years for 2012–2018 judgments) | Post-June 2020 rows isolated in `recent` |
 | Correctness | Pairing and outcome label accuracy | Operative part confirms 99.6% of pairs (section 5); label validated against operative parts on 300 rows (section 7) | Binary label error bound <1.5% |
 
@@ -674,12 +685,16 @@ unclear, and 20 drawn at random from the rest.
   recoded all 8 as `mixed` (noted in the sheet's comments); agreement is then
   100%. The blind figure is the independent check; the change shows that the
   disagreement was about where to draw the line, not about reading the
-  rulings. Separately, in 2 rows the
-  source `decision` field describes a partial or split outcome while the
-  operative part reverses the full judgment—a source metadata error invisible
-  to any rule on `decision`.
+  rulings.
 - **Pairing.** In 299 of 300 rows the NSA operative part names the paired WSA
   judgment; in 1 row it names another judgment from the same case.
+
+**The label follows the summary field.** The outcome is read from the short
+`decision` summary, not from the full operative part of the NSA judgment. In
+rare cases the two are inconsistent: the summary records a partial or split
+result where the operative part reverses the whole judgment, or the reverse (2
+of the 300 sampled rows). We keep the summary as the source of the label and
+treat these cases as label noise.
 
 **Where error is more likely.** In `mixed` outcomes and rare `decision` texts
 (as well as 2004–2005 rulings where metadata were entered less consistently).
@@ -700,7 +715,7 @@ Auxiliary variables are listed in Annex A.
 
 | Variable | Concept | How it is read (and fragment) | Checked | Where error is likely |
 | --- | --- | --- | --- | --- |
-| Judgment text (`wsa_reasons`, `wsa_sentence`) | What the WSA decided and why | Text fields `sentence` (operative part / *sentencja*) and `reasons_for_judgment` (statement of reasons / *uzasadnienie*); present in 100.0% of dataset rows after our filter (4,160 pre-filter rows lacked reasons) | Presence verified for all rows; only 14 rows under 2,000 characters; samples inspected in `01_eda_example.ipynb` | `[...]` anonymisation, scanning artefacts in older rulings, shorter boilerplate in `SAB` cases (3.2%); still to check: any mentions of NSA rulings and near-duplicates |
+| Judgment text (`wsa_reasons`, `wsa_sentence`) | What the WSA decided and why | Text fields `sentence` (operative part / *sentencja*) and `reasons_for_judgment` (statement of reasons / *uzasadnienie*); present in 100.0% of dataset rows after our filter (4,160 pre-filter rows lacked reasons) | Presence verified for all rows; only 14 rows under 2,000 characters; samples inspected in `01_eda_example.ipynb` | `[...]` anonymisation, scanning artefacts in older rulings, shorter boilerplate in `SAB` cases (3.2%); 80 old operative parts carry a later note on NSA's ruling (removed before modelling); near-identical series (section 6) |
 | WSA ruling (`wsa_decision`, `wsa_complaint_dismissed`) | Did WSA dismiss the complaint or rule at least partly for the complainant? | Metadata `decision` field (0.6% missing); `eda.complaint_dismissed` strips leading `*` and matches `"oddalono skarg"` | Unit tests; top 5 "otherwise" texts (58% of them) all start with `"Uchylono"` (annulled); validated against official appellant counts below | Partial annulments where either side may appeal; 2004 (23% missing) |
 | Subject (`wsa_case_symbol`, `wsa_case_type`) | Area of law (e.g. VAT) | Metadata `case_type_description` (1.1% missing); `eda.case_code` extracts the first three-digit code | Unit tests | 14.7% of judgments list multiple codes (we take the first); 2004 (34% missing) |
 | Other structured metadata (`wsa_court`, `wsa_repertory`, `wsa_challenged_authority`, `wsa_legal_bases`, `wsa_keywords`, `wsa_date`, `wsa_days_in_court`, `wsa_reasons_chars`) | Venue, case type, legal citations, duration (`wsa_date - wsa_submission_date`), text length | Metadata fields and `dockets.py` parsing | Unit tests (`test_eda.py`, `test_report.py`) | Authority names evolve over 20 years; `wsa_legal_bases` (12.5% missing) and `wsa_keywords` (12.6% missing) are mostly missing in 2004–2007 and must not be read as zero citations. `nsa_chamber` is excluded from default inputs until an ablation confirms availability at filing |
@@ -735,7 +750,7 @@ each WSA ruling.
 | Cases with remand history dropped | Under-represents repeat appeals | 4,417 binary-labelled rows (21.6% granted, close to 21.9% overall — near-zero shift on aggregate rate) | Documented; recoverable from NSA operative parts if needed later |
 | NSA judgments without a WSA link | Slightly lowers overall granted share, mainly in early years | 5,331 total (4,578 binary, +0.20 pp max shift); only 3,056 actually review a WSA judgment (+0.11 pp shift; details below) | Too small to affect conclusions; barely present in 2018–2020 (229 rows) |
 | Drift over time | Models calibrated only on `train` over-predict reversals on `test` | 22.9% (`train`) → 21.3% (`validation`) → 19.4% (`test`) | Temporal split, `validation` recalibration, ROC-AUC as primary metric |
-| Measurement error in label | Mislabelled outcomes add noise and slightly attenuate measured discrimination | Binary label agreed in 200/200 checked rows (95% upper bound <1.5%); disagreements restricted to `mixed` (excluded) | Validated blind on 300 rows (section 7) |
+| Measurement error in label | Mislabelled outcomes add noise and slightly attenuate measured discrimination | Binary label agreed in 200/200 checked rows (95% upper bound <1.5%); the summary field and the operative part are occasionally inconsistent | Validated on 300 rows (section 7); label read from the summary field |
 
 **Diagnosing NSA judgments without a WSA link.** At first glance the 5,331
 unlinked NSA cassation judgments (31.1% granted among binary-labelled rows)

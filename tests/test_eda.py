@@ -215,6 +215,55 @@ def test_reviewed_ruling(sentence, expected):
     assert eda.reviewed_ruling(sentence) == expected
 
 
+_WSA_BODY = "W Y R O K W IMIENIU RZECZYPOSPOLITEJ POLSKIEJ Dnia 3 sierpnia 2005 r. oddala skargę"
+
+
+@pytest.mark.parametrize(
+    ("sentence", "note"),
+    [
+        # note at the start, with and without the NSA docket
+        (
+            "W dniu 16 grudnia 2005r NSA uchylił wyrok do ponownego rozpoznania " + _WSA_BODY,
+            "W dniu 16 grudnia 2005r NSA uchylił wyrok do ponownego rozpoznania ",
+        ),
+        (
+            "W dniu 24 maja 2007r NSA Izba Gospodarcza w sprawie II GSK 4/07 uchyliła wyrok. "
+            + _WSA_BODY,
+            "W dniu 24 maja 2007r NSA Izba Gospodarcza w sprawie II GSK 4/07 uchyliła wyrok. ",
+        ),
+        # note in capitals: its own "WYROK" is not the heading
+        (
+            "W DNIU 5.01.2006 NSA UCHYLIŁ WYROK DO PONOWNEGO ROZPOZNANIA " + _WSA_BODY,
+            "W DNIU 5.01.2006 NSA UCHYLIŁ WYROK DO PONOWNEGO ROZPOZNANIA ",
+        ),
+        # note at the end
+        (
+            "oddala skargę Na skutek skargi kasacyjnej skarżącej Naczelny Sąd Administracyjny "
+            "w dniu 12.05.2005r uchylił zaskarżony wyrok.",
+            " Na skutek skargi kasacyjnej skarżącej Naczelny Sąd Administracyjny "
+            "w dniu 12.05.2005r uchylił zaskarżony wyrok.",
+        ),
+        # a judge with the title "Sędzia NSA" in the panel is not a note
+        (
+            "Wojewódzki Sąd Administracyjny w Łodzi w składzie: Przewodniczący Sędzia NSA "
+            "Zygmunt Zgierski " + _WSA_BODY,
+            "",
+        ),
+        # NSA named in the WSA's own ruling, no heading before it
+        ("w przedmiocie spoczynku sędziego Naczelnego Sądu Administracyjnego uchyla akt", ""),
+        (_WSA_BODY, ""),
+        ("", ""),
+        (None, ""),
+    ],
+)
+def test_nsa_note(sentence, note):
+    assert eda.nsa_note(sentence) == note
+    if note:
+        assert eda.strip_nsa_note(sentence) == sentence.replace(note, "")
+    else:
+        assert eda.strip_nsa_note(sentence) == sentence
+
+
 def test_load_source(tmp_path):
     data = tmp_path / "data"
     data.mkdir()
