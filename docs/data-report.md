@@ -189,7 +189,7 @@ example in the cassation grounds or later NSA case law).
 | Series of near-identical cases | A model may memorise mass-litigation series rather than generalise | Re-evaluate after excluding test judgments that have a near-duplicate in `train` |
 | Temporal drift | Granted share falls from 22.9% (`train`) to 19.4% (`test`) | Compare full history vs recent rolling window; recalibrate on `validation`; report metrics per half-year |
 | Appeal selection | Only ~25% of WSA judgments are appealed and decided on the merits | Restrict all claims to appealed merits cases (sections 4 and 8) |
-| Label noise and `mixed` rulings | Outcome is parsed from staff-entered text; `mixed` rows (1.1%) are excluded | Verified on 300-row sample (section 7); run sensitivity checks coding the 230 two-appeal rows, then all 2,526 `mixed` rows, as granted |
+| Label noise and `mixed` rulings | Outcome is parsed from staff-entered text; `mixed` rows (1.1%) are excluded | Verified on 300-row sample (section 7); only full reversals count as granted, because a partial reversal may concern a key or a minor point (section 7) |
 
 ---
 
@@ -686,10 +686,12 @@ unclear, and 20 drawn at random from the rest.
 Because `mixed` rows are rare (1.1%) and excluded from binary labels, these
 edge cases cannot change our headline conclusions.
 
-**Alternative definition kept for sensitivity analysis.** Counting "NSA changed
-something" (`mixed` as granted, two-appeal judgments excluded) retains ~2,300
-additional rows and raises the granted share by ~1 pp; we will check in
-modelling whether results depend on this choice.
+**Why only full reversals count as granted.** We considered counting any
+change by NSA as granted, so that `mixed` would join the positive class. We
+decided against it: a partial reversal can change the key point of a case or
+only a minor one, such as the costs, and the operative part does not say which.
+Counting only full reversals keeps the positive class unambiguous, and the cost
+is small: `mixed` outcomes are 1.1% of the rows.
 
 ### Other variables of the main analysis
 
@@ -729,11 +731,11 @@ each WSA ruling.
 | Pending appeals & unpublished reasons | Post-mid-2020 outcomes capture only unusually fast appeals (`recent` 19.1% vs `test` 19.4%); direction of speed bias is unknown | Forces `test` to end June 2020; 3,707 of 4,160 missing reasons are in 2021+ | Exclude `recent` from main evaluation |
 | `OSK` under-coverage in CBOSA | Downward bias in overall and `OSK` granted share; predicted probabilities too low; AUC could be overstated if omitted `OSK` cases are harder | Official rate 1.5 pp higher overall (2.5–3.6 pp in `OSK`, of which ~1 pp is `mixed` and 1.5–2.5 pp is non-random missingness) | Calibrate and interpret `OSK` base rates with caution; do not use CBOSA to estimate official appeal rates |
 | Appellant known only by proxy | Part of what "text adds" could be recovering who appealed when WSA partially annulled | Proxy is 5–8 pp below official party-appeal share | Report model gains separately per WSA ruling (`wsa_complaint_dismissed`) |
-| `mixed` outcomes excluded | Slightly lowers the binary granted share | 2,526 rows (1.1%); coding all as granted raises rate by at most +1.1 pp | Kept in dataset without binary label; sensitivity reruns planned (section 2) |
+| `mixed` outcomes excluded | Slightly lowers the binary granted share | 2,526 rows (1.1%); coding all as granted raises rate by at most +1.1 pp | Kept in dataset without binary label; only full reversals count as granted (section 7) |
 | Cases with remand history dropped | Under-represents repeat appeals | 4,417 binary-labelled rows (21.6% granted, close to 21.9% overall — near-zero shift on aggregate rate) | Documented; recoverable from NSA operative parts if needed later |
 | NSA judgments without a WSA link | Slightly lowers overall granted share, mainly in early years | 5,331 total (4,578 binary, +0.20 pp max shift); only 3,056 actually review a WSA judgment (+0.11 pp shift; details below) | Too small to affect conclusions; barely present in 2018–2020 (229 rows) |
 | Drift over time | Models calibrated only on `train` over-predict reversals on `test` | 22.9% (`train`) → 21.3% (`validation`) → 19.4% (`test`) | Temporal split, `validation` recalibration, ROC-AUC as primary metric |
-| Measurement error in label | Mislabelled outcomes add noise and slightly attenuate measured discrimination | Binary label agreed in 200/200 checked rows (95% upper bound <1.5%); disagreements restricted to `mixed` (excluded) | Validated blind on 300 rows (section 7); alternative definition kept for sensitivity check |
+| Measurement error in label | Mislabelled outcomes add noise and slightly attenuate measured discrimination | Binary label agreed in 200/200 checked rows (95% upper bound <1.5%); disagreements restricted to `mixed` (excluded) | Validated blind on 300 rows (section 7) |
 
 **Diagnosing NSA judgments without a WSA link.** At first glance the 5,331
 unlinked NSA cassation judgments (31.1% granted among binary-labelled rows)

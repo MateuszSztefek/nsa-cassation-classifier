@@ -153,8 +153,9 @@ agrees with every granted or dismissed row the coders checked; all
 disagreements are rows the rule calls mixed (two appeals, or a partial reversal
 with nothing dismissed); after review the person recoded those as mixed.
 Results are in section 7 of the report and
-`results/label-validation-summary.csv`. Counting mixed as granted, with
-two-appeal judgments left out, is kept as a possible later definition.
+`results/label-validation-summary.csv`. Counting mixed as granted was
+considered and rejected: a partial reversal may concern a key or a minor point,
+and mixed outcomes are only 1.1% of the rows.
 
 ## 8. A statement of reasons is required
 
