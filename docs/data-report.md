@@ -164,7 +164,7 @@ treat this through the choice of metrics (ROC-AUC, PR-AUC and Brier score, not
 accuracy) and by predicting probabilities rather than classes. We do not
 resample, since resampling distorts the predicted probabilities.
 
-**What would count as an answer.** With so much test data almost any difference
+**What would count as an answer.** With 19,223 test judgments, almost any difference
 is "significant", so we fix a meaningful gain in advance: **at least 0.02 AUC**
 over the rule. A gain this large, holding in each chamber and both half-years,
 supports useful prediction. A smaller gain means the judgment says little beyond
