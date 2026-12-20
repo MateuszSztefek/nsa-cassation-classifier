@@ -646,13 +646,15 @@ NSA operative part (`sentencja`), blind to the rule's output (instructions in
 [label-validation.md](label-validation.md)).
 
 All 300 rows were coded blind by an AI language model (Claude) reading the
-operative part. One team member then coded 40 rows blind to both the rule and
-the model: all 20 rows the model flagged as unclear plus 20 drawn at random.
+operative part. One team member then coded 40 rows by hand, blind to both the
+rule and the model: 20 drawn at random from the 57 rows the model flagged as
+unclear, and 20 drawn at random from the rest.
 
 | Sample | Rows | Agrees with the rule | of which granted or dismissed |
 | --- | ---: | ---: | ---: |
 | AI coding, all strata | 300 | 297 (99%) | 228 of 229 |
-| Human coding, subsample | 40 | 32 (80%) | 22 of 22 |
+| Human coding, subsample, blind | 40 | 32 (80%) | 22 of 22 |
+| Human coding, subsample, after review | 40 | 40 (100%) | 22 of 22 |
 
 *Source: `results/label-validation-summary.csv`,
 `results/label-validation-sheet-claude.csv`,
@@ -663,11 +665,16 @@ the model: all 20 rows the model flagged as unclear plus 20 drawn at random.
   `dismissed`, there were zero disagreements, giving a one-sided 95% upper
   bound on the binary label error rate of **<1.5%**. The single AI disagreement
   on a binary row came from an ambiguously worded rare-text ruling.
-- **Disagreements occur only on `mixed`.** Inter-coder agreement on the 40
-  shared rows is 80% (Cohen's κ = 0.70). All 8 human disagreements with the
-  rule are rows the rule labels `mixed` and the human coded `granted`: 4
-  judgments deciding two appeals (one granted, one dismissed) and 4 partial
-  reversals where nothing is expressly dismissed. Separately, in 2 rows the
+- **Disagreements occur only on `mixed`.** In the blind pass, inter-coder
+  agreement on the 40 shared rows was 80%. All 8 human
+  disagreements with the rule were rows the rule labels `mixed` and the human
+  coded `granted`: 4 judgments deciding two appeals (one granted, one
+  dismissed) and 4 partial reversals in which only some points of the WSA
+  judgment are reversed. After discussing the definition, the human coder
+  recoded all 8 as `mixed` (noted in the sheet's comments); agreement is then
+  100%. The blind figure is the independent check; the change shows that the
+  disagreement was about where to draw the line, not about reading the
+  rulings. Separately, in 2 rows the
   source `decision` field describes a partial or split outcome while the
   operative part reverses the full judgment—a source metadata error invisible
   to any rule on `decision`.
@@ -844,7 +851,7 @@ copy of the administrative courts' database, compared it with SAOS, built the
 repository and prepared the data (download, pairing of instances, the outcome
 label and the frozen dataset). Julia Bartczak defined the problem and the scope
 of the project, verified the gaps in SAOS (which led to the change of source),
-carried out the exploratory and coverage analyses, coded the label-validation
-subsample and drafted the report. Nikodem Buszko reviewed the data and research
-design report against the course guidelines and consolidated the draft for
-submission.
+carried out the exploratory and coverage analyses, coded 40 rows of the
+label-validation sample by hand and drafted the report. Nikodem Buszko reviewed
+the data and research design report against the course guidelines and
+consolidated the draft for submission.

@@ -151,7 +151,8 @@ in full, yet they are classed as `mixed`, the cautious choice. Treating them as
 was coded blind by an AI language model, and 40 rows of it by a person. The rule
 agrees with every granted or dismissed row the coders checked; all
 disagreements are rows the rule calls mixed (two appeals, or a partial reversal
-with nothing dismissed). Results are in section 7 of the report and
+with nothing dismissed); after review the person recoded those as mixed.
+Results are in section 7 of the report and
 `results/label-validation-summary.csv`. Counting mixed as granted, with
 two-appeal judgments left out, is kept as a possible later definition.
 
