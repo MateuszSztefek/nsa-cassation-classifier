@@ -5,14 +5,16 @@
 #
 # Usage on rysy.icm.edu.pl (from the repository root):
 #   mkdir -p logs
-#   sbatch scripts/run_rysy_report.sh
+#   sbatch --account=<your grant id> scripts/run_rysy_report.sh
+#
+# The job uses only the CPU (pandas, pyarrow); the GPU partition is requested as
+# in the run that produced the committed results, and could likely be dropped.
 #
 # Optional overrides:
 #   KEEP_PROCESSED=0 sbatch scripts/run_rysy_report.sh   # skip saving 2.2 GB parquet to $PROJECT_DIR/data/
 #   KEEP_RAW=1       sbatch scripts/run_rysy_report.sh   # also copy 31 GB raw/ to $PROJECT_DIR/data/
 #
 #SBATCH --job-name=nsa_report
-#SBATCH --account=g104-2639
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:volta:1,nvme:100
 #SBATCH --output=logs/nsa_report_%j.out

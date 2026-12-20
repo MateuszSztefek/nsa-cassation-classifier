@@ -149,7 +149,8 @@ in full, yet they are classed as `mixed`, the cautious choice. Treating them as
 
 **Validation.** The 300-row sample ([label-validation.md](label-validation.md))
 was coded blind by an AI language model, and 40 rows of it by a person. The rule
-agrees with every granted or dismissed row the coders checked; all
+agrees with 228 of the 229 granted or dismissed rows the coders checked (the
+exception, S065, is an ambiguously worded rare text); all other
 disagreements are rows the rule calls mixed (two appeals, or a partial reversal
 with nothing dismissed); after review the person recoded those as mixed.
 Results are in section 7 of the report and
@@ -191,17 +192,22 @@ appeal and would give the outcome away: `finality` (whether the judgment is
 final) and `related_docket_numbers` (which points to the NSA judgment).
 `full_text` is left out because it repeats the other text fields.
 
-**Notes on the NSA ruling inside WSA texts.** 80 WSA operative parts from
-2004–2007 (all in `train`; 77 granted) carry a note typed in after the appeal,
-such as "W dniu 16 grudnia 2005r NSA uchylił wyrok do ponownego rozpoznania".
+**Notes added after the appeal inside WSA texts.** 88 WSA operative parts from
+2004–2011 (all in `train`; 84 granted) start with a note typed in after the
+appeal, such as "W dniu 16 grudnia 2005r NSA uchylił wyrok do ponownego
+rozpoznania" or "ORZECZENIE STAŁO SIĘ PRAWOMOCNE W DNIU …".
 The dataset keeps the source text unchanged; `eda.strip_nsa_note` removes the
 note and must be applied to `wsa_sentence` before modelling. Keywords and cited
-provisions were checked as well and show no leak: they are filled for 95–96% of
-appealed judgments whatever the outcome, and are not copied from NSA.
+provisions were checked as well and show no leak: in 2008–2019 they are filled
+for 95.3% of granted and 96.3% of dismissed appeals, and the keywords match
+those of the NSA judgment about equally often (52% and 54%). Counts:
+`notebooks/04_leak_checks.ipynb`, `results/leak-notes.csv`,
+`results/leak-keywords.csv`.
 
 **Worth knowing.** `wsa_decision`, what the WSA itself ruled, is a strong input:
-the appeal is granted in 17.1% of cases where the WSA dismissed the complaint and
-in 32.2% where it ruled otherwise. It says indirectly who appeals, the
+over all binary-labelled rows, the appeal is granted in 17.1% of cases where the
+WSA dismissed the complaint and in 32.2% where it ruled otherwise (17.2% and
+34.4% without the `recent` rows, as in the report). It says indirectly who appeals, the
 complainant or the authority.
 
 **Open.** `nsa_chamber` follows from the subject of the case and is known when

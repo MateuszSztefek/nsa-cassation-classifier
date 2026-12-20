@@ -236,6 +236,34 @@ _WSA_BODY = "W Y R O K W IMIENIU RZECZYPOSPOLITEJ POLSKIEJ Dnia 3 sierpnia 2005 
             "W DNIU 5.01.2006 NSA UCHYLIŁ WYROK DO PONOWNEGO ROZPOZNANIA " + _WSA_BODY,
             "W DNIU 5.01.2006 NSA UCHYLIŁ WYROK DO PONOWNEGO ROZPOZNANIA ",
         ),
+        # only the NSA docket, a typo in the verb, a participle
+        (
+            "W dniu 31 marca 2006r. w sprawie II FSK 462/05 uchylił wyrok do ponownego "
+            "rozpoznania. " + _WSA_BODY,
+            "W dniu 31 marca 2006r. w sprawie II FSK 462/05 uchylił wyrok do ponownego "
+            "rozpoznania. ",
+        ),
+        (
+            "W dniu 28.08.2007 NSA w sprawie IFSK 1119/06 uchyli wyrok. " + _WSA_BODY,
+            "W dniu 28.08.2007 NSA w sprawie IFSK 1119/06 uchyli wyrok. ",
+        ),
+        (
+            "Wyrok uchylony 1.09.2005r przez NSA " + _WSA_BODY,
+            "Wyrok uchylony 1.09.2005r przez NSA ",
+        ),
+        # notes that the judgment became final
+        (
+            "ORZECZENIE STAŁO SIĘ PRAWOMOCNE W DNIU 18.09.2004 r. " + _WSA_BODY,
+            "ORZECZENIE STAŁO SIĘ PRAWOMOCNE W DNIU 18.09.2004 r. ",
+        ),
+        (
+            "WYROK JEST PRAWOMOCNY TYLKO W CZĘŚCI – W PKT II i III " + _WSA_BODY,
+            "WYROK JEST PRAWOMOCNY TYLKO W CZĘŚCI – W PKT II i III ",
+        ),
+        # the WSA's own docket before the heading is not a note
+        ("Sygn. akt I SA/Kr 1017/15 " + _WSA_BODY, ""),
+        # finality in the WSA's own ruling, no heading before it
+        ("nie podlega wykonaniu do czasu uprawomocnienia się wyroku", ""),
         # note at the end
         (
             "oddala skargę Na skutek skargi kasacyjnej skarżącej Naczelny Sąd Administracyjny "
@@ -262,6 +290,42 @@ def test_nsa_note(sentence, note):
         assert eda.strip_nsa_note(sentence) == sentence.replace(note, "")
     else:
         assert eda.strip_nsa_note(sentence) == sentence
+
+
+_LONG = (
+    "Wojewódzki Sąd Administracyjny w Warszawie po rozpoznaniu sprawy ze skargi na decyzję "
+    "Dyrektora Izby Celnej w przedmiocie określenia wartości celnej samochodu sprowadzonego "
+    "z zagranicy oddala skargę, ponieważ organ prawidłowo ustalił wartość transakcyjną towaru "
+    "na podstawie katalogu i nie naruszył przepisów postępowania podatkowego ani celnego. "
+)
+
+
+def test_minhash_signature():
+    assert eda.minhash_signature("za krótki tekst") is None
+    assert eda.minhash_signature(None) is None
+    sig = eda.minhash_signature(_LONG * 3)
+    assert sig.shape == (32,)
+    # digits and punctuation are ignored, so a new date or amount gives the same signature
+    assert (
+        eda.minhash_signature((_LONG * 3).replace("Warszawie", "Warszawie 12.05.2005,")) == sig
+    ).all()
+
+
+def test_near_duplicate_groups():
+    other = (
+        "Skarżący wniósł o uchylenie uchwały rady gminy w sprawie miejscowego planu "
+        "zagospodarowania przestrzennego, zarzucając naruszenie prawa własności i brak "
+        "konsultacji społecznych, a sąd uznał skargę za zasadną i stwierdził nieważność. "
+    ) * 3
+    sigs = [
+        eda.minhash_signature(_LONG * 3),
+        eda.minhash_signature(_LONG * 3 + "Dodatkowe zdanie na końcu."),
+        eda.minhash_signature(other),
+        None,
+    ]
+    groups = eda.near_duplicate_groups(sigs)
+    assert groups[0] == groups[1]
+    assert len({groups[0], groups[2], groups[3]}) == 3
 
 
 def test_load_source(tmp_path):
