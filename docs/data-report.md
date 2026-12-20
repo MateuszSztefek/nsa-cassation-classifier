@@ -220,135 +220,29 @@ A contains the full data dictionary.
 **Selection chain.** Cases drop out at five stages; the first four occur before
 the data reach our pipeline:
 
-1. *WSA decides the complaint by judgment.* Complaints rejected or terminated
+1. WSA decides the complaint by judgment. Complaints rejected or terminated
    by procedural order produce no judgment.
-2. *The judgment is published in CBOSA and captured in `JuDDGES/pl-nsa`.*
-   Quantified under Coverage below.
-3. *A party files a cassation appeal.* This choice is strategic, depending on
+2. The judgment is published in CBOSA and captured in `JuDDGES/pl-nsa`.
+3. A party files a cassation appeal. This choice is strategic, depending on
    costs and expected probability of success; unappealed judgments never get an
    outcome.
-4. *NSA decides the appeal by judgment before 5 March 2025.* Withdrawn or
-   rejected appeals end by order and stay outside the dataset. Appeals still
-   pending on 5 March 2025 have no outcome yet; because appeals take roughly
+4. NSA decides the appeal by judgment before 05.03.2025.* Withdrawn or
+   rejected appeals end by order and stay outside the dataset. Appeals
+   pending on 05.03.2025 have no outcome yet; because appeals take roughly
    two years (sometimes over four), most recent judgments drop out here.
-5. *Our pipeline filters* (section 5).
+5. Our pipeline filters (section 5).
 
-The table below shows steps 3–5 combined: the share of source WSA judgments
-entering our dataset by year. Up to 2020 this approximates the
-appealed-and-decided share (~25–29%); after 2020 it drops steeply due to
-pending appeals.
+For WSA judgments of 2010–2020, about a quarter end up in the dataset, roughly
+the share that is appealed and decided. For later years the share falls (8% for
+2023, 1.6% for 2024) because appeals take about two years and many were still
+pending (`results/report-appeal-share-by-year.csv`).
 
-<!-- BEGIN table:appeal-share-by-year -->
-| year of the WSA judgment | WSA judgments in the source | in the dataset | share |
-| ---: | ---: | ---: | ---: |
-| 2004 | 35,837 | 5,147 | 14.4% |
-| 2005 | 38,333 | 8,253 | 21.5% |
-| 2006 | 37,209 | 7,565 | 20.3% |
-| 2007 | 36,701 | 7,408 | 20.2% |
-| 2008 | 36,060 | 7,327 | 20.3% |
-| 2009 | 38,359 | 8,718 | 22.7% |
-| 2010 | 41,897 | 10,400 | 24.8% |
-| 2011 | 45,198 | 11,365 | 25.1% |
-| 2012 | 47,525 | 12,404 | 26.1% |
-| 2013 | 51,217 | 14,298 | 27.9% |
-| 2014 | 53,191 | 14,770 | 27.8% |
-| 2015 | 56,157 | 15,341 | 27.3% |
-| 2016 | 56,503 | 14,540 | 25.7% |
-| 2017 | 57,036 | 15,688 | 27.5% |
-| 2018 | 51,363 | 14,568 | 28.4% |
-| 2019 | 50,835 | 14,450 | 28.4% |
-| 2020 | 45,310 | 12,945 | 28.6% |
-| 2021 | 54,568 | 12,420 | 22.8% |
-| 2022 | 54,374 | 7,637 | 14.0% |
-| 2023 | 53,050 | 4,370 | 8.2% |
-| 2024 | 49,580 | 801 | 1.6% |
-| 2025 | 7,637 | 0 | 0.0% |
-
-*Source: `results/report-appeal-share-by-year.csv`, written by `nsa-report`.*
-<!-- END table:appeal-share-by-year -->
-
-**Coverage.** Administrative courts publish their own official statistics
-(replacing the Ministry of Justice statistics used for common courts). We cross-checked `JuDDGES/pl-nsa` and our final dataset against NSA's annual statistical tables ([statystyki-wsa](https://www.nsa.gov.pl/dokumenty/statystyki-wsa/), [statystyki-nsa](https://www.nsa.gov.pl/dokumenty/statystyki-nsa/)) and annual reports (*Informacja o działalności sądów administracyjnych*) along three axes: WSA totals, NSA chamber × year cells, and individual WSA court × year cells.
-
-*1. First-instance WSA judgments (`SA` + `SAB`, 2018–2024).* Official WSA
-tables (`ruch_spraw_wsa_<year>.xls`, sheet *za 12 miesięcy*) count in-camera
-judgments separately (*na posiedzeniu niejawnym*, *z tego wyrokiem*), while
-hearing dispositions (*na rozprawie*) include a small number of orders. Their
-sum is a tight upper bound on official judgments. Over 2018–2024 the source
-captures 95.7% of that bound (95.5%–96.9% in 2018–2022; 94.1%–94.2% in
-2023–2024, matching the dataset card's note on missing recent rulings).
-
-<!-- BEGIN table:coverage-wsa -->
-| year | official WSA dispositions (SA + SAB) | WSA judgments in source | coverage |
-| --- | ---: | ---: | ---: |
-| 2018 | 53,201 | 51,363 | 96.5% |
-| 2019 | 52,471 | 50,835 | 96.9% |
-| 2020 | 47,469 | 45,310 | 95.5% |
-| 2021 | 56,695 | 54,568 | 96.2% |
-| 2022 | 56,277 | 54,374 | 96.6% |
-| 2023 | 56,374 | 53,050 | 94.1% |
-| 2024 | 52,622 | 49,580 | 94.2% |
-| 2018–2024 | 375,109 | 359,080 | 95.7% |
-
-*Source: `results/report-coverage-wsa.csv`, written by `nsa-report`.*
-<!-- END table:coverage-wsa -->
-
-*2. NSA cassation merits by chamber × year (2018–2024).* Official NSA tables
-(`2_skargi_kasacyjne_od_orzeczen_sadu_i_instancji_<year>_-_wg_wsa.xls`, sheets
-`IO` = General Administrative `OSK`, `IF` = Financial `FSK`, `IG` = Commercial
-`GSK`) report appeals granted (*uwzględniono*) and dismissed (*oddalono*).
-Comparing them against all NSA merits judgments extracted by `nsa-pairs`:
-
-<!-- BEGIN table:coverage-nsa -->
-| year | chamber | official merits | source merits | coverage | official granted share | source granted share |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 2018 | general | 6,316 | 5,593 | 88.6% | 19.8% | 19.1% |
-| 2018 | financial | 5,417 | 5,365 | 99.0% | 22.6% | 21.9% |
-| 2018 | commercial | 3,910 | 3,784 | 96.8% | 17.9% | 16.9% |
-| 2019 | general | 6,222 | 5,532 | 88.9% | 22.3% | 18.8% |
-| 2019 | financial | 5,204 | 5,169 | 99.3% | 23.2% | 22.6% |
-| 2019 | commercial | 3,760 | 3,584 | 95.3% | 23.2% | 21.1% |
-| 2020 | general | 5,637 | 4,928 | 87.4% | 23.0% | 20.5% |
-| 2020 | financial | 3,888 | 3,800 | 97.7% | 23.1% | 23.0% |
-| 2020 | commercial | 2,341 | 2,253 | 96.2% | 20.6% | 19.7% |
-| 2021 | general | 5,059 | 4,385 | 86.7% | 23.7% | 20.1% |
-| 2021 | financial | 4,325 | 4,275 | 98.8% | 24.0% | 23.4% |
-| 2021 | commercial | 2,750 | 2,596 | 94.4% | 22.1% | 20.3% |
-| 2022 | general | 6,316 | 5,716 | 90.5% | 22.7% | 20.3% |
-| 2022 | financial | 5,575 | 5,527 | 99.1% | 22.4% | 21.7% |
-| 2022 | commercial | 3,136 | 2,981 | 95.1% | 18.6% | 17.3% |
-| 2023 | general | 8,145 | 7,462 | 91.6% | 22.1% | 19.6% |
-| 2023 | financial | 6,066 | 6,021 | 99.3% | 22.8% | 22.5% |
-| 2023 | commercial | 4,655 | 4,471 | 96.0% | 16.3% | 15.7% |
-| 2024 | general | 9,905 | 9,002 | 90.9% | 18.9% | 16.3% |
-| 2024 | financial | 5,331 | 5,230 | 98.1% | 23.5% | 23.1% |
-| 2024 | commercial | 4,168 | 4,050 | 97.2% | 18.1% | 17.6% |
-| 2018–2024 | all | 108,126 | 101,724 | 94.1% | 21.5% | 20.0% |
-
-*Source: `results/report-coverage-nsa.csv`, written by `nsa-report`.*
-<!-- END table:coverage-nsa -->
-
-Overall, `JuDDGES/pl-nsa` covers 94.1% of official NSA merits dispositions in
-2018–2024 (101,724 of 108,126), but coverage differs markedly by chamber:
-
-- **Financial (`FSK`):** near-complete at 97.7%–99.3%; granted share within
-  0.1–0.7 pp of official figures.
-- **Commercial (`GSK`):** 94.4%–97.2%; granted share gap 0.5–2.1 pp.
-- **General Administrative (`OSK`):** 86.7%–91.6%; granted share 2.5–3.6 pp
-  below official figures (e.g. 18.8% vs 22.3% in 2019).
-
-The overall 1.5 pp gap (21.5% official vs 20.0% source) has two causes: first,
-official tables count partial reversals as granted (*uwzględniono*), whereas
-we code them as `mixed` (1.1% of judgments) and omit them from the binary
-share—explaining most of the small gap in `FSK` and `GSK`. Second, in `OSK`
-about 10% of volume is missing and the outcome gap is ~3 pp, indicating
-non-random omission of some `OSK` categories from CBOSA (section 8).
-
-*3. Dataset coverage by WSA court × year (2015, 2017, 2019, 2021).* To verify
-both pre-2018 years and individual court coverage, we also transcribed the
-per-court tables from NSA's annual reports for four benchmark years (64
-court-year cells; `docs/sources/nsa-annual-reports-cassation.csv`, with source
-URLs and page numbers) and compared both the source and our final dataset:
+**Coverage.** NSA's annual reports (*Informacja o działalności sądów
+administracyjnych*) count the appeals NSA granted and dismissed each year, by the
+WSA whose judgment was appealed. We transcribed these tables for 2015, 2017,
+2019 and 2021 (64 court-year cells, `docs/sources/nsa-annual-reports-cassation.csv`,
+with the URL and page of each) and counted the source and our dataset the same
+way:
 
 | NSA ruling in | appeals granted or dismissed: NSA reports | in the source | in our dataset | granted share: NSA reports | source | dataset |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -357,34 +251,28 @@ URLs and page numbers) and compared both the source and our final dataset:
 | 2019 | 15,186 | 14,086 | 13,707 | 22.8% | 20.7% | 20.8% |
 | 2021 | 12,134 | 11,128 | 10,617 | 23.4% | 21.4% | 21.5% |
 
-*Source: `results/coverage-official-by-year.csv`,
-`results/coverage-source-split.csv`; per court:
-`results/coverage-official-by-court.csv`.*
+*Source: `results/coverage-official-by-year.csv`, `results/coverage-source-split.csv`;
+per court: `results/coverage-official-by-court.csv`.*
 
-This confirms that **our final dataset holds 88–92% of officially decided
-appeals overall, and 81–96% in every individual court and year**. Most of the
-loss occurs in the source (91–94% of official counts), while our pipeline
-filters retain 95–97% of the source and do not distort the granted share
-(already 1–2 pp low in the source: 84–89% of granted appeals are present vs
-93–96% of dismissed ones).
+What this shows:
 
-*Limits of the comparison:*
+- **The dataset holds 88–92% of officially decided appeals**, and 81–96% in each
+  court and year.
+- **Most of the loss is in the source** (91–94% of the official count); our
+  filters keep 95–97% of what the source has.
+- **Granted appeals are missing more often**, already in the source (84–89%
+  present against 93–96% of dismissed ones). The success rate is therefore 1–2
+  points too low, and our filters do not change it. We do not know why: granted
+  appeals may be published less completely, or the reports may count one
+  judgment that grants several appeals several times.
 
-- Official WSA hearing totals include a few orders, so true WSA coverage is
-  slightly above 95.7%.
-- Official NSA tables count disposed appeals, whereas CBOSA stores ruling
-  documents (`judgment_id`); joined or split appeals cause minor differences.
-- Official "disposed of otherwise" figures contradict themselves across tables
-  (e.g. in 2021: 778 in prose vs 4,926 in the table), so we compare only
-  granted and dismissed merits rulings.
-- Official tables do not separate unpublished statements of reasons from
-  statements never written, and do not cross-tabulate individual WSA courts by
-  NSA chamber.
-- Pre-2018 chamber spreadsheets use different layouts, so chamber-level
-  coverage before 2018 is unknown.
+**What we cannot compare.** The reports count appeals, we count judgments. Their
+"disposed of otherwise" figures contradict themselves (2021: 778 in the text,
+4,926 in the table), so we compare only granted and dismissed appeals. The court
+tables are not broken down by NSA chamber.
 
-**Population.** Our conclusions apply to WSA judgments from 2004 onward with a
-published statement of reasons against which a cassation appeal was filed and
+**Population.** Our conclusions apply to WSA judgments from 2004 on, with a
+published statement of reasons, against which a cassation appeal was filed and
 decided by NSA on the merits before 5 March 2025, where the NSA judgment refers
 to a single WSA judgment; for judgments after mid-2020, only to appeals decided
 faster than usual.
