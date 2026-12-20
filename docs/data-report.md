@@ -613,9 +613,18 @@ deciding the complaint itself, or also annulling the authority's act). It is
   classed as *mixed* with no binary label.
 - Several appeals against one WSA judgment are decided together, one granted
   and another dismissed (230 judgments; [decisions.md](decisions.md)): classed as
-  *mixed* as the cautious choice (counting them as granted is also defensible).
+  *mixed* as the cautious choice (determining which party's appeal succeeded
+  requires reading the full ruling, though counting them as granted is also
+  defensible).
 - NSA does not decide on the merits (reopened or discontinued proceedings,
   rejected appeal, rectification): classed as *other* and excluded.
+
+We deliberately leave *mixed* rows unlabelled rather than modelling a third
+class or merging them into *granted*: the category is both rare (1.1%, 2,526
+rows) and heterogeneous (combining partial reversals and split multi-appeal
+outcomes produced in several distinct ways). Keeping these rows in the dataset
+with `nsa_outcome = "mixed"` allows us to test the alternative "anything
+changed" definition in sensitivity checks without rebuilding the data.
 
 **How it is read.** From the metadata field `decision` of the NSA record,
 populated by court staff with short phrases such as "Oddalono skargę
