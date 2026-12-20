@@ -72,13 +72,17 @@ that decision. The setting is also a genuine forecast: the input, the WSA
 judgment, exists before the appeal is filed, so no text written by the deciding
 court can give away its decision.
 
-**Kind of claim: prediction** (Hernán, Hsu and Healy 2019). We estimate how
+**Kind of claim: prediction.** Hernán, Hsu and Healy (2019) divide data
+science tasks into description, prediction and causal inference; this project
+is a prediction task. We estimate how
 accurately the appeal outcome can be foreseen for future judgments using only
 information available on judgment day. We make no causal claim about why NSA
 reverses a ruling: a variable that helps prediction, such as the court, is not
 shown to cause the outcome.
 
-**The question in four parts** (Lundberg, Johnson and Stewart 2021):
+**The question in four parts.** Following Lundberg, Johnson and Stewart
+(2021), who argue that the target quantity should be defined before the data
+and methods are chosen, we state it explicitly:
 
 | Part | In this project |
 | --- | --- |
@@ -149,7 +153,8 @@ scored once.
   scores 0.194), and the Brier score with a calibration plot (does "30%" mean 30%?).
 - **Uncertainty:** 95% bootstrap intervals, resampling whole court-months because similar rulings from one
   court are not independent. With 3,721 granted and 15,502 dismissed test
-  appeals, AUC is precise to roughly ±0.01 (Hanley and McNeil 1982).
+  appeals, the standard error formula of Hanley and McNeil (1982) gives a
+  95% interval of roughly ±0.01 AUC.
 
 **Class imbalance.** About 22% of appeals in the training data are granted. We
 treat this through the choice of metrics (ROC-AUC, PR-AUC and Brier score, not
@@ -177,7 +182,10 @@ margin decides whether the text adds to the metadata.
 
 # Part II. Data
 
-Part II follows the structure of *Datasheets for Datasets* (Gebru et al. 2021).
+Part II is organised around the questions of *Datasheets for Datasets*
+(Gebru et al. 2021), a checklist for documenting a dataset: where it comes
+from, how it was collected and processed, what it contains and what it should
+not be used for.
 
 ## 3. Source and download
 
