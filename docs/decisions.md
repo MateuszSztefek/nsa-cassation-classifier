@@ -151,9 +151,11 @@ in full, yet they are classed as `mixed`, the cautious choice. Treating them as
 was coded blind by an AI language model, and 40 rows of it by a person. The rule
 agrees with every granted or dismissed row the coders checked; all
 disagreements are rows the rule calls mixed (two appeals, or a partial reversal
-with nothing dismissed). Results are in section 7 of the report and
-`results/label-validation-summary.csv`. Counting mixed as granted, with
-two-appeal judgments left out, is kept as a possible later definition.
+with nothing dismissed); after review the person recoded those as mixed.
+Results are in section 7 of the report and
+`results/label-validation-summary.csv`. Counting mixed as granted was
+considered and rejected: a partial reversal may concern a key or a minor point,
+and mixed outcomes are only 1.1% of the rows.
 
 ## 8. A statement of reasons is required
 
@@ -188,6 +190,14 @@ is close to the rest.
 appeal and would give the outcome away: `finality` (whether the judgment is
 final) and `related_docket_numbers` (which points to the NSA judgment).
 `full_text` is left out because it repeats the other text fields.
+
+**Notes on the NSA ruling inside WSA texts.** 80 WSA operative parts from
+2004–2007 (all in `train`; 77 granted) carry a note typed in after the appeal,
+such as "W dniu 16 grudnia 2005r NSA uchylił wyrok do ponownego rozpoznania".
+The dataset keeps the source text unchanged; `eda.strip_nsa_note` removes the
+note and must be applied to `wsa_sentence` before modelling. Keywords and cited
+provisions were checked as well and show no leak: they are filled for 95–96% of
+appealed judgments whatever the outcome, and are not copied from NSA.
 
 **Worth knowing.** `wsa_decision`, what the WSA itself ruled, is a strong input:
 the appeal is granted in 17.1% of cases where the WSA dismissed the complaint and

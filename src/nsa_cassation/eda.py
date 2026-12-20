@@ -332,6 +332,48 @@ def reviewed_ruling(sentence: str | None) -> str:
     return "other"
 
 
+# Some early WSA operative parts carry a note typed in after the appeal: at the
+# start, "W dniu 19 maja 2006r. NSA II FSK 727/05 uchylił wyrok do ponownego
+# rozpoznania W Y R O K ...", or at the end, "Na skutek skargi kasacyjnej ...
+# Naczelny Sąd Administracyjny ... uchylił zaskarżony wyrok". It tells the NSA
+# outcome, so it must not reach a model.
+_HEADING = re.compile(r"W\s+Y\s+R\s+O\s+K|\bWYROK\s+W\s+IMIENIU")  # the heading, in capitals
+_NSA = re.compile(r"\bNSA\b|Naczeln\w*\s+Sąd\w*\s+Administracyjn", re.I)
+_PAST_RULING = re.compile(r"\b(uchylił|uchyliła|oddalił|oddaliła|umorzył|odrzucił)", re.I)
+_TRAILING_NOTE = re.compile(
+    r"\s*Na\s+skutek\s+skargi\s+kasacyjnej\b[^.]{0,120}?"
+    r"(\bNSA\b|Naczeln\w*\s+Sąd\w*\s+Administracyjn)[\s\S]*$",
+    re.I,
+)
+_NOTE_MAX_CHARS = 400
+
+
+def _note_span(sentence: str) -> tuple[int, int] | None:
+    heading = _HEADING.search(sentence[: _NOTE_MAX_CHARS + 20])
+    if heading is not None and heading.start() > 0:
+        before = sentence[: heading.start()]
+        if _NSA.search(before) and _PAST_RULING.search(before):
+            return 0, heading.start()
+    trailing = _TRAILING_NOTE.search(sentence)
+    return (trailing.start(), len(sentence)) if trailing else None
+
+
+def nsa_note(sentence: str | None) -> str:
+    """A note on the later NSA ruling inside a WSA operative part, or ''."""
+    if not isinstance(sentence, str):
+        return ""
+    span = _note_span(sentence)
+    return sentence[span[0] : span[1]] if span else ""
+
+
+def strip_nsa_note(sentence: str | None) -> str | None:
+    """The WSA operative part without a note on the later NSA ruling (see ``nsa_note``)."""
+    if not isinstance(sentence, str):
+        return sentence
+    span = _note_span(sentence)
+    return sentence[: span[0]] + sentence[span[1] :] if span else sentence
+
+
 def load_source(ids: Iterable[str], columns: list[str], raw: Path | None = None) -> pd.DataFrame:
     """Records of the raw source with the given ``judgment_id`` values (needs ``nsa-download``)."""
     import pyarrow as pa
