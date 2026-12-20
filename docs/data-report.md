@@ -186,8 +186,8 @@ data. An audit of its coverage showed that SAOS contains only a few percent of
 cases, with publication controlled by individual courts and judges. A sample
 selected that way cannot support claims about appeals in general, so we
 pivoted to administrative courts, whose public database is far more complete
-(section 4). The SAOS pipeline and source-quality report live in
-[saos-appeal-classifier](https://github.com/MateuszSztefek/saos-appeal-classifier).
+(section 4). The SAOS pipeline and its source-quality report are in the
+[saos-appeal-classifier](https://github.com/MateuszSztefek/saos-appeal-classifier) repository.
 
 **Download.** The full dataset was downloaded on 10 December 2026 via
 `nsa-download` (`src/nsa_cassation/data/download.py`) with no query or filter.
