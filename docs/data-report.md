@@ -192,16 +192,13 @@ pivoted to administrative courts, whose public database is far more complete
 **Download.** The full dataset was downloaded on 10 December 2026 via
 `nsa-download` (`src/nsa_cassation/data/download.py`) with no query or filter.
 The script retrieves all 46 files of a fixed revision
-(`595f2301210eb513c392b437153aa2c5f6683240`, published 24 April 2025) and
-verifies every file against Hugging Face's published SHA-256 checksums. Pinning
-the revision prevents silent upstream changes.
+(`595f2301210eb513c392b437153aa2c5f6683240`, published 24.04.2025) and
+verifies every file against Hugging Face's published SHA-256 checksums. The revision is fixed in the code. therefore the source cannot silently change upstream.
 
 **Unit and relations.** One source record is one ruling (judgment or order)
-with its text, metadata and unique `judgment_id`. Docket numbers are not
-unique because one case can produce multiple rulings (e.g. a fee order and a
-judgment). An appealed case produces records at both instances that reference
-each other by identifier in their related-rulings metadata. Remanded cases can
-pass through WSA and NSA more than once.
+with its text, metadata and unique `judgment_id`. An appealed case produces records
+at both instances that reference each other by identifier in their related-rulings metadata.
+Remanded cases can pass through WSA and NSA more than once.
 
 **Scope.** Two-instance administrative courts began operating in 2004; earlier
 records belong to the former single-instance NSA and a few other bodies. Annex
