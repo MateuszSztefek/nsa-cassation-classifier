@@ -409,9 +409,9 @@ the opening pages unless chunked.
 | Completeness | Case code and WSA decision often missing in 2004 | 34% and 23% missing in 2004 (≥99% filled from 2005) | Early gaps affect `train` only |
 | Consistency | Asterisk prefix in `wsa_decision`, meaning unknown | 13,722 rows (6.2%, 3–9% per year) | SGranted share 23.4% against 21.8%, so not a hidden outcome; the asterisk is removed before reading the ruling |
 | Consistency | Contradictory dates | 1 complaint dated after its WSA judgment; 8 pairs with NSA before WSA (removed) | Negligible |
-| Uniqueness | -- | Zero duplicate `judgment_id`s; 37 agreeing duplicates reduced to earliest; 1,293 conflicting outcomes removed (section 5) | -- |
+| Uniqueness | - | Zero duplicate `judgment_id`s; 37 agreeing duplicates reduced to earliest; 1,293 conflicting outcomes removed (section 5) | - |
 | Timeliness | Pending appeals and unpublished reasons after mid-2020 | SJudgments from mid-2020 on (sections 4, 5) | Kept out of the main analysis |
-| Correctness | Pairing and outcome label accuracy | Operative part confirms 99.6% of pairs (section 5); label validated against operative parts on 300 rows (section 7) | -- |
+| Correctness | Pairing and outcome label accuracy | Operative part confirms 99.6% of pairs (section 5); label validated against operative parts on 300 rows (section 7) | - |
 
 *Sources: `results/eda-fill-by-year.csv`, `results/eda-quality-checks.csv`.
 
@@ -419,10 +419,8 @@ the opening pages unless chunked.
 
 ### Outcome of the cassation appeal (`nsa_outcome`, `label`)
 
-**Concept.** Whether NSA reversed the WSA judgment under review. An appeal is
-*granted* if NSA reversed the whole judgment, regardless of next steps (remand,
-deciding the complaint itself, or also annulling the authority's act). It is
-*dismissed* if NSA let the judgment stand.
+**Concept.** An appeal is *granted* if NSA reversed the whole judgment,
+regardless of next steps. It is *dismissed* if NSA let the judgment stand.
 
 **Borderline cases.**
 
@@ -443,7 +441,7 @@ outcomes produced in several distinct ways). Keeping these rows in the dataset
 with `nsa_outcome = "mixed"` allows us to test the alternative "anything
 changed" definition in sensitivity checks without rebuilding the data.
 
-**How it is read.** From the metadata field `decision` of the NSA record,
+**How it is read.** From the field `decision` of the NSA record,
 populated by court staff with short phrases such as "Oddalono skargę
 kasacyjną" (the cassation appeal was dismissed). Text rules in
 `src/nsa_cassation/data/labels.py` normalise spelling variants and typos; every
@@ -466,13 +464,13 @@ cassation judgments (the 0.2% empty records are excluded).
 **What has been checked.** Unit tests cover the text rules on real source
 strings, and pairing was verified against operative parts (section 5). To check
 label accuracy directly against the rulings themselves, we drew a stratified
-sample of 300 judgments—100 labelled `dismissed`, 100 `granted`, 50 `mixed`,
+sample of 300 judgments: 100 `dismissed`, 100 `granted`, 50 `mixed`,
 and 50 with rare `decision` texts (shared by ≤20 rows)—and coded them from the
 NSA operative part (`sentencja`), blind to the rule's output (instructions in
 [label-validation.md](label-validation.md)).
 
 All 300 rows were coded blind by an AI language model (Claude) reading the
-operative part. One team member then coded 40 rows blind to both the rule and
+operative part. One of us then coded 40 rows blind to both the rule and
 the model: all 20 rows the model flagged as unclear plus 20 drawn at random.
 
 | Sample | Rows | Agrees with the rule | of which granted or dismissed |
