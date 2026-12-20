@@ -83,7 +83,7 @@ shown to cause the outcome.
 | Part | In this project |
 | --- | --- |
 | Unit | A WSA judgment against which a cassation appeal was filed (one row of the dataset) |
-| Population | WSA judgments from 1 January 2019 to 30 June 2020 whose appeal NSA decided on the merits with a clear outcome (*granted* or *dismissed*): the test data, 19,223 judgments, 19.4% granted. Models learn from judgments of 2004–2018. |
+| Population | WSA judgments from 1 January 2019 to 30 June 2020 whose appeal NSA decided on the merits with a clear outcome (*granted* or *dismissed*): the test data, 19,223 judgments, 19.4% granted. Models are trained on 2004–2017 and validated on 2018. |
 | Quantity | Area under the ROC curve (ROC-AUC) of the predicted probability of reversal on the test data, with a 95% confidence interval. |
 | Contrast | The same AUC for two baselines: a constant, and a rule using the WSA ruling and the subject of the case (section 2) |
 
@@ -130,8 +130,14 @@ until confirmed to be determinable at filing, the *NSA chamber*.
    subject (in gambling 11.7% vs 61.5%, in land development 21.7% vs 32.6%),
    so a rule that combines both facts is a demanding baseline. Full table with
    counts: `results/baseline-rule.csv`, from `eda.baseline_rule`.
-3. **Metadata model.** Logistic regression on metadata: court, year, repertory,
-   challenged authority, keywords, cited provisions, lengths and durations.
+3. **Metadata model.** Logistic regression on structured metadata: court, year,
+   repertory, challenged authority, panel size, keywords, cited provisions,
+   lengths and durations. Judge identifiers (`wsa_judges`,
+   `wsa_presiding_judge`, `wsa_judge_rapporteur`) are known on judgment day
+   (hence marked `input` in Annex A) but excluded from modelling so models do
+   not overfit individual judges or invite judge rankings (section 8). Because
+   `wsa_keywords` and `wsa_legal_bases` could still be edited after judgment
+   day, a refit excluding both fields is required before final results.
 4. **Text model.** Logistic regression on word frequencies (TF-IDF) of the judgment,
    alone and with the metadata. A Polish language model is an extension if time allows;
    it reads only the first pages of a long text.
@@ -168,7 +174,7 @@ margin decides whether the text adds to the metadata.
 
 | Threat | Why it matters | Check |
 | --- | --- | --- |
-| Leakage | Keywords or cited provisions may be added to a record after NSA rules; a text may mention the NSA judgment | **Done:** keywords and cited provisions are filled equally often for granted and dismissed appeals and are not copied from NSA; 80 old training texts carry a note on NSA's ruling, removed before modelling (section 6). **Planned:** refit without keywords and cited provisions |
+| Leakage | Keywords or cited provisions may be added to a record after NSA rules; a text may mention the NSA judgment | **Done:** keywords and cited provisions are filled equally often for granted and dismissed appeals and are not copied from NSA; 80 old training texts carry a note on NSA's ruling, removed before modelling (section 6). **Required before final results:** refit without `wsa_keywords` and `wsa_legal_bases` (equal fill rates do not rule out post-appeal edits) |
 | Series of near-identical cases | A model may recognise a series instead of learning something general | **Done:** 23% of rows belong to near-identical series, almost all within one court and three months; only 11 test judgments have a near-duplicate in the training data (section 6). **Planned:** evaluate without them; confidence intervals resample whole court-months |
 | Drift | The success rate falls from 22.9% (training) to 19.4% (test) | Calibration on the test data; results per half-year |
 | Selection | Only appeals decided on the merits are in the data | Results are stated for that population (sections 4, 8) |
@@ -269,8 +275,8 @@ per court: `results/coverage-official-by-court.csv`.*
 
 What this shows:
 
-- **The dataset holds 88–92% of officially decided appeals**, and 81–96% in each
-  court and year.
+- **The dataset holds 87–92% of officially decided appeals** (87.5% in 2021 to
+  91.9% in 2017), and 81–96% in each court and year.
 - **Most of the loss is in the source** (91–94% of the official count); our
   filters keep 95–97% of what the source has.
 - **Granted appeals are missing more often**, already in the source (84–89%
@@ -371,7 +377,8 @@ Exploratory comparisons use the **185,153 binary-labelled judgments** in
 `train`, `validation` and `test` (22.4% granted). Whiskers show 95% confidence intervals.
 
 **1. The granted share drifts over time.** It ranged from 16.0% (2005) to 28.6%
-(2009), stayed near 25% in 2011–2014, and fell to 18–20% from 2019 onward.
+(2009), stayed near 25% in 2011–2014, and fell to 18–20% in 2019–2023 (21.6% in
+2024, on only 776 fast-decided rows in `recent`).
 
 ![Granted share by year](img/granted-by-year.png)
 
@@ -507,7 +514,12 @@ unclear, and 20 drawn at random from the rest.
 
 *Source: `results/label-validation-summary.csv`,
 `results/label-validation-sheet-claude.csv`,
+`results/label-validation-sheet-julia-blind.csv`,
 `results/label-validation-sheet-julia.csv`.*
+
+Because this 40-row human subsample is deliberately enriched with hard cases
+(half drawn from the 57 rows Claude flagged as unclear), its 80% blind
+agreement is a stress test rather than an estimate of dataset-wide accuracy.
 
 - **The binary label holds.** Neither coder found a granted appeal labelled
   dismissed or vice versa. Across the 200 rows the rule calls `granted` or
@@ -559,11 +571,14 @@ days, the filing year matches the WSA judgment year:
 | ---: | ---: | ---: |
 | 2017 | 78.8% | 71.0% |
 | 2019 | 71.5% | 67.0% |
+| 2021 (`recent`) | 67.2% | 56.6% |
 
 *Source: `results/proxy-appellant-check.csv`.*
 
-The proxy tracks who appealed but runs 5–8 pp low because complainants also
-appeal partial victories and official reports include appeals against orders.
+The proxy tracks who appealed but runs 5–8 pp low in 2017–2019 (and 10.7 pp low
+in 2021, which falls in the right-censored `recent` split where only fast
+appeals are decided), because complainants also appeal partial victories and
+official reports include appeals against orders.
 Any noise in `wsa_complaint_dismissed` or `wsa_case_symbol` slightly weakens
 the lookup baseline (making a model's gain look larger); our planned checks
 refit the baseline with all case codes and report model gains separately within
@@ -576,7 +591,7 @@ each WSA ruling.
 | Selection by appeal | Model answers "will this appeal be granted?", not "is this WSA judgment wrong?"; direction relative to unappealed judgments cannot be estimated from these data | Only ~25% of WSA judgments are appealed | Restrict all conclusions strictly to appealed judgments |
 | Pending appeals & unpublished reasons | Post-mid-2020 outcomes capture only unusually fast appeals (`recent` 19.1% vs `test` 19.4%); direction of speed bias is unknown | Forces `test` to end June 2020; 3,707 of 4,160 missing reasons are in 2021+ | Exclude `recent` from main evaluation |
 | `OSK` under-coverage in CBOSA | Downward bias in overall and `OSK` granted share; predicted probabilities too low; AUC could be overstated if omitted `OSK` cases are harder | Official rate 1.5 pp higher overall (2.5–3.6 pp in `OSK`, of which ~1 pp is `mixed` and 1.5–2.5 pp is non-random missingness) | Calibrate and interpret `OSK` base rates with caution; do not use CBOSA to estimate official appeal rates |
-| Appellant known only by proxy | Part of what "text adds" could be recovering who appealed when WSA partially annulled | Proxy is 5–8 pp below official party-appeal share | Report model gains separately per WSA ruling (`wsa_complaint_dismissed`) |
+| Appellant known only by proxy | Part of what "text adds" could be recovering who appealed when WSA partially annulled | Proxy is 5–8 pp below official party-appeal share in 2017–2019 (10.7 pp in 2021, in `recent`) | Report model gains separately per WSA ruling (`wsa_complaint_dismissed`) |
 | `mixed` outcomes excluded | Slightly lowers the binary granted share | 2,526 rows (1.1%); coding all as granted raises rate by at most +1.1 pp | Kept in dataset without binary label; only full reversals count as granted (section 7) |
 | Cases with remand history dropped | Under-represents repeat appeals | 4,417 binary-labelled rows (21.6% granted, close to 21.9% overall — near-zero shift on aggregate rate) | Documented; recoverable from NSA operative parts if needed later |
 | NSA judgments without a WSA link | Slightly lowers overall granted share, mainly in early years | 5,331 total (4,578 binary, +0.20 pp max shift); only 3,056 actually review a WSA judgment (+0.11 pp shift; details below) | Too small to affect conclusions; barely present in 2018–2020 (229 rows) |
@@ -636,9 +651,10 @@ looked like serious selection bias. Two checks show otherwise:
 One row of the dataset is a WSA judgment whose cassation appeal NSA decided on
 the merits.
 
-- *Role:* whether a variable may be a model input (`input`), describes the
-  appeal ruling (`outcome`) or assigns the row to a temporal partition
-  (`split`).
+- *Role:* whether a variable is known on judgment day and permitted as a model
+  input (`input`; individual judge names are excluded from default modelling,
+  section 2), describes the appeal ruling (`outcome`) or assigns the row to a
+  temporal partition (`split`).
 - *Source field:* the source column the variable is taken or derived from (WSA
   record for `wsa_*`; NSA record for `nsa_*` and `label`).
 - *Missing:* counts empty strings and empty lists as missing.
