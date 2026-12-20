@@ -87,7 +87,7 @@ shown to cause the outcome.
 | Quantity | Area under the ROC curve (ROC-AUC) of the predicted probability of reversal on the test data, with a 95% confidence interval. |
 | Contrast | The same AUC for two baselines: a constant, and a rule using the WSA ruling and the subject of the case (section 2) |
 
-**Target population vs data.** We would want predictions for *every* WSA judgment—or at least every cassation appeal at the moment it is filed. The data cover less: appeals withdrawn or rejected without a judgment, appeals with a mixed outcome, and NSA judgments that cannot be linked to a WSA judgment are missing (section 4). Because the choice to appeal is strategic, our conclusions apply strictly to *appealed* judgments decided on the merits with a clear outcome, and say nothing about judgments nobody appealed.
+**Target population vs data.** We would want predictions for *every* WSA judgment—or at least every cassation appeal at the moment it is filed. The data cover less: appeals withdrawn or rejected without a judgment, appeals with a mixed outcome, and NSA judgments that cannot be linked to a WSA judgment are missing (section 4 describes the full 2004–2024 dataset population from which the 2019–mid-2020 test population above is drawn). Because the choice to appeal is strategic, our conclusions apply strictly to *appealed* judgments decided on the merits with a clear outcome, and say nothing about judgments nobody appealed.
 
 ## 2. Analysis plan
 
@@ -279,7 +279,7 @@ What this shows:
 - **The dataset holds 87–92% of officially decided appeals** (87.5% in 2021 to
   91.9% in 2017), and 81–96% in each court and year.
 - **Most of the loss is in the source** (91–94% of the official count); our
-  filters keep 95–97% of what the source has.
+  filters keep 95–98% of what the source has (95.4% in 2021 to 97.5% in 2017).
 - **Granted appeals are missing more often**, already in the source (84–89%
   present against 93–96% of dismissed ones). The success rate is therefore 1–2
   points too low, and our filters do not change it. Separate chamber-level
@@ -494,6 +494,11 @@ cassation judgments (the 0.2% empty records are excluded).
 *Source: `results/report-outcomes.csv`, written by `nsa-report`.*
 <!-- END table:outcomes -->
 
+Of the 1,647 source cassation judgments classed `other` (1,094) or `missing`
+(553), 1,348 already drop out at the earlier pairing steps in section 5; the
+remaining 299 (249 `other`, 50 `missing`; `results/pairing-flow.csv`) are
+removed at the merits filter.
+
 **What has been checked.** Unit tests cover the text rules on real source
 strings, and pairing was verified against operative parts (section 5). To check
 label accuracy directly against the rulings themselves, we drew a stratified
@@ -522,20 +527,26 @@ Because this 40-row human subsample is deliberately enriched with hard cases
 (half drawn from the 57 rows Claude flagged as unclear), its 80% blind
 agreement is a stress test rather than an estimate of dataset-wide accuracy.
 
-- **The binary label holds.** Neither coder found a granted appeal labelled
-  dismissed or vice versa. Across the 200 rows the rule calls `granted` or
-  `dismissed`, there were zero disagreements, giving a one-sided 95% upper
-  bound on the binary label error rate of **<1.5%**. The single AI disagreement
-  on a binary row came from an ambiguously worded rare-text ruling.
-- **Disagreements occur only on `mixed`.** In the blind pass, inter-coder
-  agreement on the 40 shared rows was 80%. All 8 human
-  disagreements with the rule were rows the rule labels `mixed` and the human
-  coded `granted`: 4 judgments deciding two appeals (one granted, one
-  dismissed) and 4 partial reversals in which only some points of the WSA
-  judgment are reversed. After discussing the definition, the human coder
-  recoded all 8 as `mixed` (noted in the sheet's comments); agreement is then
-  100%. The blind figure is the independent check; the change shows that the
-  disagreement was about where to draw the line, not about reading the
+- **The binary label holds (with the <1.5% bound resting on the AI coding).**
+  Neither coder found a granted appeal labelled dismissed or vice versa. In the
+  AI coding, all 200 rows from the `granted` and `dismissed` strata agreed with
+  the rule, giving a one-sided 95% upper bound on the binary label error rate of
+  **<1.5%** (this bound comes from the AI check). The human coder independently
+  checked 22 binary-labelled rows in the 40-row subsample (18 from the
+  `granted`/`dismissed` strata and 4 from `rare_text`) and agreed with the rule
+  on all 22. The single AI disagreement on a binary row came from an ambiguously
+  worded rare-text ruling.
+- **Disagreements occur only on `mixed`.** In the blind pass, human-vs-AI
+  agreement on the 40 shared rows was 32 of 40 (80%, Cohen's κ = 0.70);
+  human-vs-rule agreement was identically 32 of 40 (80%) because Claude matched
+  the rule on all 40 shared rows. All 8 blind disagreements were rows the rule
+  and Claude labelled `mixed` while the human coded `granted`: 4 judgments
+  deciding two appeals (one granted, one dismissed) and 4 partial reversals in
+  which only some points of the WSA judgment are reversed. After discussing the
+  definition, the human coder recoded all 8 as `mixed` (noted in the sheet's
+  comments), bringing both human-vs-AI and human-vs-rule agreement to 40 of 40
+  (100%, κ = 1.00). The blind figure is the independent check; the change shows
+  that the disagreement was about where to draw the line, not about reading the
   rulings.
 - **Pairing.** In 299 of 300 rows the NSA operative part names the paired WSA
   judgment; in 1 row it names another judgment from the same case.
@@ -576,10 +587,11 @@ days, the filing year matches the WSA judgment year:
 
 *Source: `results/proxy-appellant-check.csv`.*
 
-The proxy tracks who appealed but runs 5–8 pp low in 2017–2019 (and 10.7 pp low
-in 2021, which falls in the right-censored `recent` split where only fast
-appeals are decided), because complainants also appeal partial victories and
-official reports include appeals against orders.
+The proxy tracks who appealed but runs 4.6–7.8 pp low in 2017–2019 (and 10.7 pp
+low in 2021, which falls in the right-censored `recent` split where only fast
+appeals are decided; differences computed from unrounded shares), because
+complainants also appeal partial victories and official reports include appeals
+against orders.
 Any noise in `wsa_complaint_dismissed` or `wsa_case_symbol` slightly weakens
 the lookup baseline (making a model's gain look larger); our planned checks
 refit the baseline with all case codes and report model gains separately within
@@ -589,15 +601,15 @@ each WSA ruling.
 
 | Mechanism | Direction / effect on results | Size / bound | How we handle it |
 | --- | --- | --- | --- |
-| Selection by appeal | Model answers "will this appeal be granted?", not "is this WSA judgment wrong?"; direction relative to unappealed judgments cannot be estimated from these data | Only ~25% of WSA judgments are appealed | Restrict all conclusions strictly to appealed judgments |
+| Selection by appeal | Model answers "will this appeal be granted?", not "is this WSA judgment wrong?"; direction relative to unappealed judgments cannot be estimated from these data | About a quarter of WSA judgments enter the dataset (appealed and decided by NSA judgment; section 4) | Restrict all conclusions strictly to appealed judgments |
 | Pending appeals & unpublished reasons | Post-mid-2020 outcomes capture only unusually fast appeals (`recent` 19.1% vs `test` 19.4%); direction of speed bias is unknown | Forces `test` to end June 2020; 3,707 of 4,160 missing reasons are in 2021+ | Exclude `recent` from main evaluation |
 | `OSK` under-coverage in CBOSA | Downward bias in overall and `OSK` granted share; predicted probabilities too low; AUC could be overstated if omitted `OSK` cases are harder | Official rate 1.5 pp higher overall (2.5–3.6 pp in `OSK`, of which ~1 pp is `mixed` and 1.5–2.5 pp is non-random missingness) | Calibrate and interpret `OSK` base rates with caution; do not use CBOSA to estimate official appeal rates |
-| Appellant known only by proxy | Part of what "text adds" could be recovering who appealed when WSA partially annulled | Proxy is 5–8 pp below official party-appeal share in 2017–2019 (10.7 pp in 2021, in `recent`) | Report model gains separately per WSA ruling (`wsa_complaint_dismissed`) |
+| Appellant known only by proxy | Part of what "text adds" could be recovering who appealed when WSA partially annulled | Proxy is 4.6–7.8 pp below official party-appeal share in 2017–2019 (10.7 pp in 2021, in `recent`; unrounded shares) | Report model gains separately per WSA ruling (`wsa_complaint_dismissed`) |
 | `mixed` outcomes excluded | Slightly lowers the binary granted share | 2,526 rows (1.1%); coding all as granted raises rate by at most +1.1 pp | Kept in dataset without binary label; only full reversals count as granted (section 7) |
 | Cases with remand history dropped | Under-represents repeat appeals | 4,417 binary-labelled rows (21.6% granted, close to 21.9% overall — near-zero shift on aggregate rate) | Documented; recoverable from NSA operative parts if needed later |
 | NSA judgments without a WSA link | Slightly lowers overall granted share, mainly in early years | 5,331 total (4,578 binary, +0.20 pp max shift); only 3,056 actually review a WSA judgment (+0.11 pp shift; details below) | Too small to affect conclusions; barely present in 2018–2020 (229 rows) |
 | Drift over time | Models calibrated only on `train` over-predict reversals on `test` | 22.9% (`train`) → 21.3% (`validation`) → 19.4% (`test`) | Temporal split, `validation` recalibration, ROC-AUC as primary metric |
-| Measurement error in label | Mislabelled outcomes add noise and slightly attenuate measured discrimination | Binary label agreed in 200/200 checked rows (95% upper bound <1.5%); the summary field and the operative part are occasionally inconsistent | Validated on 300 rows (section 7); label read from the summary field |
+| Measurement error in label | Mislabelled outcomes add noise and slightly attenuate measured discrimination | 200/200 binary strata agreed in AI coding (95% upper bound <1.5%, AI-based) and 22/22 binary rows agreed in the blind human subsample; summary field and operative part are occasionally inconsistent | Validated on 300 rows (section 7); label read from the summary field |
 
 **Diagnosing NSA judgments without a WSA link.** At first glance the 5,331
 unlinked NSA cassation judgments (31.1% granted among binary-labelled rows)
