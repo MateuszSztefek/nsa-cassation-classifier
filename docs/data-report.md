@@ -135,8 +135,9 @@ until confirmed to be determinable at filing, the *NSA chamber*.
    repertory, challenged authority, panel size, keywords, cited provisions,
    lengths and durations. Judge identifiers (`wsa_judges`,
    `wsa_presiding_judge`, `wsa_judge_rapporteur`) are known on judgment day
-   (hence marked `input` in Annex A) but excluded from modelling so models do
-   not overfit individual judges or invite judge rankings (section 8). Because
+   and may be used as inputs (Annex A). Rating or ranking judges is not a goal
+   (section 8), so coefficients of individual judges are not reported as
+   findings. Because
    `wsa_keywords` and `wsa_legal_bases` could still be edited after judgment
    day, a refit excluding both fields is required before final results.
 4. **Text model.** Logistic regression on word frequencies (TF-IDF) of the judgment,
@@ -668,9 +669,9 @@ One row of the dataset is a WSA judgment whose cassation appeal NSA decided on
 the merits.
 
 - *Role:* whether a variable is known on judgment day and permitted as a model
-  input (`input`; individual judge names are excluded from default modelling,
-  section 2), describes the appeal ruling (`outcome`) or assigns the row to a
-  temporal partition (`split`).
+  input (`input`; this includes judge names, which models may use but whose
+  coefficients are not reported as findings, section 2), describes the appeal
+  ruling (`outcome`) or assigns the row to a temporal partition (`split`).
 - *Source field:* the source column the variable is taken or derived from (WSA
   record for `wsa_*`; NSA record for `nsa_*` and `label`).
 - *Missing:* counts empty strings and empty lists as missing.

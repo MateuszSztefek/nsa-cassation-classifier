@@ -29,7 +29,7 @@ them from 2008 on), 14,424 validation, 19,223 test.
 | What counts as metadata | Fields used as categories, codes, counts or yes/no flags; their words are not interpreted | Keeps a clean line between this model and the text model. The one derived yes/no, `wsa_complaint_dismissed`, is the project's established variable (data report, section 7) |
 | Year | Kept as a linear term | Slightly better than without it, in both windows |
 | `nsa_chamber` | Not an input for now | Open question in the report; used only to split the test results |
-| Judges | **Tried, not used** | Allowed as inputs (rating judges is not a goal; the report's wording is to be corrected). Over three validation years they add about 0.001 AUC, short of the 0.003 required (section 6, "Judges") |
+| Judges | **Tried, not used** | Allowed as inputs (rating judges is not a goal; `docs/decisions.md` section 9 and the report say so). Over three validation years they add about 0.001 AUC, short of the 0.003 required (section 6, "Judges") |
 | Final fit | **Models and rule refitted on 2008–2018** before the test data are scored | The latest year of training helped the model in all three checked years, by 0.007 to 0.035 AUC (section 6, "Training on the latest year") |
 
 ## 2. What was built
@@ -531,9 +531,8 @@ requires.
 
 - Results for SAB cases and per court (step 5 of the plan).
 - The report: step 3 text, the 2008 training window, the rule learnt on 2008+,
-  the refit on 2008–2018, the line between metadata and text, judges as
-  allowed inputs (sections 2 and 8, Annex A, and `docs/decisions.md`), and
-  `docs/plan.md`.
+  the refit on 2008–2018, the line between metadata and text, the test
+  results, and `docs/plan.md`.
 
 ## 10. Decisions taken before the test run
 

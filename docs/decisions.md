@@ -223,6 +223,17 @@ przedmiocie wstrzymania wykonania" annuls only an order on a stay. False also
 covers procedural outcomes (59 discontinued, 13 rejected in 2008–2017 training),
 which are too few to separate. `nsa-report` must be rerun after this change.
 
+**Judge names are allowed as inputs.** `wsa_judges`, `wsa_presiding_judge` and
+`wsa_judge_rapporteur` are known on judgment day, so they are `input` columns like
+any other `wsa_*` field. The project does not set out to rate or rank judges, and
+coefficients for individual judges are not reported as findings, but a model may
+use the names. The metadata model tested them (rapporteur, presiding judge and all
+names on the panel, each judge with at least 10, 20 or 50 training cases) on three
+validation years, 2016–2018. At its best penalty the model gained about 0.001 AUC
+from them (none in 2017), short of the 0.003 set in advance, and lost 0.003–0.005
+with a lighter penalty, so the final metadata model leaves them out. Numbers:
+`docs/metadata-model.md` (section 6, "Judges"), `results/model-metadata-judges.csv`.
+
 **Open.** `nsa_chamber` follows from the subject of the case and is known when
 the appeal is filed, so it could arguably be an input. It is on the `nsa_` side
 until the team decides.
