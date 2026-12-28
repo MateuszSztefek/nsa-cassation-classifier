@@ -210,6 +210,19 @@ WSA dismissed the complaint and in 32.2% where it ruled otherwise (17.2% and
 34.4% without the `recent` rows, as in the report). It says indirectly who appeals, the
 complainant or the authority.
 
+**How "complaint dismissed" is read from `wsa_decision`.** `eda.complaint_dismissed`
+is True when the ruling starts with "oddalono skarg…" (ignoring a leading `*` and
+case) and no part of it upholds the complaint (uchylono, stwierdzono, zobowiązano,
+uwzględniono). Side orders such as lawyer's fees, rejecting a co-complainant's
+complaint or refusing a stay keep it True. Until December 2026 only the first part
+counted, so a partial outcome was True or False depending on which part came
+first; the change sets 24 of 218,982 rulings to False (22 in `train`, 1 each in
+`validation` and `test`) and leaves the shares above unchanged at one decimal.
+One of the 24 is debatable: "oddalono skargę | uchylono postanowienie organu w
+przedmiocie wstrzymania wykonania" annuls only an order on a stay. False also
+covers procedural outcomes (59 discontinued, 13 rejected in 2008–2017 training),
+which are too few to separate. `nsa-report` must be rerun after this change.
+
 **Open.** `nsa_chamber` follows from the subject of the case and is known when
 the appeal is filed, so it could arguably be an input. It is on the `nsa_` side
 until the team decides.
