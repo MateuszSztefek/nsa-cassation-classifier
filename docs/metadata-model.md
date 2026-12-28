@@ -534,8 +534,9 @@ on validation and 0.004 on test (section 5).
 ## 9. Not done yet
 
 - Results for SAB cases and per court (step 5 of the plan).
-- The report's results section (data report, section 9) summarises this
-  write-up; a change here must be carried over there.
+- The report: step 3 text, the 2008 training window, the rule learnt on 2008+,
+  the refit on 2008–2018, the line between metadata and text, and
+  `docs/plan.md`. The model's results stay in this write-up.
 
 ## 10. Decisions taken before the test run
 
