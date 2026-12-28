@@ -480,14 +480,17 @@ What the examples show:
 
 ## 7. Evidence on leakage
 
-The report requires a refit without `wsa_keywords` and `wsa_legal_bases`,
-because these fields *could* be filled in after judgment day. No leak has been
-found:
+Every input was checked for signs that it is completed after the appeal. None
+shows any, so all of them, keywords, cited provisions and the headnote
+included, are regular inputs:
 
-1. **Fill rates and overlap (notebook 04, earlier work):** both fields are
-   filled equally often for granted and dismissed appeals (95.3% and 96.3%).
-   Keywords match the NSA judgment's keywords about equally often (52% and
-   54%).
+1. **Fill rates (notebook 04):** in 2008–2019 every WSA field is filled about
+   equally often for granted and dismissed appeals. The largest gap is 1.0
+   point, for keywords and cited provisions (95.3% and 96.3%); the headnote is
+   present in 0.7% and 0.6%. A dissenting opinion is more common among granted
+   appeals (0.50% and 0.20%), but it is part of the WSA judgment. Keywords
+   match the NSA judgment's keywords about equally often (52% and 54%)
+   (`results/leak-fill-rates.csv`, `results/leak-keywords.csv`).
 2. **Predictive value:** removing keywords costs nothing, and removing cited
    provisions costs 0.0002 AUC. On their own they reach 0.530 and 0.543. A
    field that encoded the outcome would be far stronger.
@@ -511,8 +514,9 @@ found:
    by outcome because they repeat the WSA ruling, which is known on judgment
    day and is an input anyway.
 
-The refit without both fields is still scored on the test data, as the report
-requires.
+The model without keywords and cited provisions is reported alongside the
+main one to show what these two inputs add, not as a leak check: 0.0005 AUC
+on validation and 0.004 on test (section 5).
 
 ## 8. Deviations from the plan
 
