@@ -26,6 +26,8 @@ them from 2008 on), 14,424 validation, 19,223 test.
 | What counts as metadata | Fields used as categories, codes, counts or yes/no flags; their words are not interpreted | Keeps a clean line between this model and the text model. The one derived yes/no, `wsa_complaint_dismissed`, is the project's established variable (data report, section 7) |
 | Year | Kept as a linear term | Slightly better than without it, in both windows |
 | `nsa_chamber` | Not an input for now | Open question in the report; used only to split the test results |
+| Judges | **Tried, not used** | Allowed as inputs (rating judges is not a goal; the report's wording is to be corrected). Over three validation years they add about 0.001 AUC, short of the 0.003 required (section 6, "Judges") |
+| Final fit | **Models and rule refitted on 2008–2018** before the test data are scored | The latest year of training helped the model in all three checked years, by 0.007 to 0.035 AUC (section 6, "Training on the latest year") |
 
 ## 2. What was built
 
@@ -50,6 +52,8 @@ Tables written by sections 1–2, all in `results/` with the dataset hash:
 | `model-metadata-groups.csv` | Validation AUC without each input group, and with it alone |
 | `model-metadata-coefficients.csv` | The 60 largest coefficients of the main model |
 | `model-metadata-ppsa-articles.csv` | How often WSA records cite the NSA-side articles of p.p.s.a. |
+| `model-metadata-judges.csv` | Validation AUC with and without judges, three years, three thresholds, three `C` |
+| `model-metadata-recency.csv` | Validation AUC trained up to one or two years before, model and rule |
 
 Section 3 will write `model-metadata-test.csv`, `model-metadata-test-groups.csv`,
 `model-metadata-calibration.csv` and `docs/img/model-metadata-calibration.png`.
@@ -137,7 +141,7 @@ training from 2,792 to 2,309, and the names with at least 50 rows from 409 to
 
 | Input | Why |
 | --- | --- |
-| `wsa_judges`, `wsa_presiding_judge`, `wsa_judge_rapporteur` (as names) | The report excludes judges (sections 2 and 8). Only panel size is used |
+| `wsa_judges`, `wsa_presiding_judge`, `wsa_judge_rapporteur` (as names) | An optional group (`include=("judges",)`), tried and not used: it adds about 0.001 AUC (section 6). Only panel size is in the model |
 | `nsa_*`, including `nsa_chamber` | Outcome side. `nsa_chamber` is still an open question and is used only to split the test results by chamber |
 | `wsa_judgment_type` | Repeats the court ("Wyrok WSA w Gliwicach"): one value per court |
 | wording of `wsa_decision` | Text (see section 1); the yes/no ruling above is kept |
@@ -178,9 +182,16 @@ indexed.
 
 ## 5. How the test data will be scored (notebook section 3)
 
-- The models: constant, rule (learnt on 2008+), metadata model, and metadata
-  model without keywords and cited provisions. Each is fitted once with the
-  chosen settings, recalibrated on validation and scored on the test data.
+- The models: constant, rule, metadata model, and metadata model without
+  keywords and cited provisions. Each is **refitted on 2008–2018** (137,911
+  rows) with the settings chosen on validation, and the rule is learnt from the
+  same years.
+- Recalibration: Platt scaling learnt from the 2018 predictions of the
+  2008–2017 fits and applied to the refits, since the refits have seen 2018.
+  It changes Brier scores and the calibration plot, not AUC. The constant is
+  the 2018 share.
+- Section 3 was dry-run end to end with 2007 standing in for the test rows and
+  saving switched off; it runs without errors.
 - 95% intervals from 1,000 bootstrap resamples of whole court-months
   (`wsa_court` × month of `wsa_date`). The difference from the rule is paired:
   each resample scores both models, so the interval is for the difference
@@ -260,6 +271,51 @@ What this says:
 5. **The year term adds 0.003.**
 6. `choose_C` picks 0.03, the best `C` here (0.01 is 0.0011 below it, just
    outside the tolerance).
+
+### Judges
+
+The panel (judge rapporteur, presiding judge, all names on the panel, names
+normalised by `metadata.normalise_judge`) as an optional group, on three
+validation years each trained on 2008 to the year before. Judges get a column
+of their own from 10, 20 or 50 cases. Mean AUC over 2016–2018:
+
+| | C 0.01 | C 0.03 | C 0.1 |
+| --- | ---: | ---: | ---: |
+| without judges | 0.6337 | **0.6352** | 0.6350 |
+| judges, 10+ cases | 0.6363 | 0.6360 | 0.6308 |
+| judges, 20+ cases | 0.6360 | 0.6352 | 0.6304 |
+| judges, 50+ cases | **0.6365** | 0.6360 | 0.6317 |
+
+Each at its best `C`, the gain from judges is +0.0011, +0.0008 and +0.0013 for
+the three thresholds; by year (50+) +0.0020 in 2016, −0.0001 in 2017 and
++0.0018 in 2018. That is short of the 0.003 fixed in advance, and absent in
+2017, so judges are not used. The threshold hardly matters. With a lighter
+penalty (C 0.1) judges cost 0.003–0.005: the model learns noise about
+individual judges. 19% of test cases have a judge rapporteur with fewer than 50
+training cases.
+
+### Training on the latest year
+
+Each year predicted by models trained on 2008 up to the year before
+(`last_year`) and up to two years before (`year_before`), C 0.03; the rule
+learnt from the same years:
+
+| Year | Model, year before | Model, last year | Gain | Rule gain | Model's gain over rule changes by |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2016 | 0.6093 | 0.6448 | +0.035 | +0.025 | +0.011 |
+| 2017 | 0.6127 | 0.6445 | +0.032 | +0.038 | −0.006 |
+| 2018 | 0.6094 | 0.6163 | +0.007 | +0.002 | +0.005 |
+
+- The latest year helps the model in every year, so the final models are
+  refitted on 2008–2018.
+- It helps the rule almost as much, so the gain over the rule changes little
+  (+0.003 on average).
+- **The gain over the rule varies a lot by year:** +0.040 in 2016, +0.012 in
+  2017, +0.022 in 2018 (last-year models). The 0.02 margin can fail on the test
+  period by chance alone.
+- Predictions get worse the further they reach from the training years. The
+  test period runs 1.5 years past 2018, so 2020-H1 will probably score lower
+  than 2019-H1.
 
 ### Overlap between inputs
 
@@ -408,12 +464,15 @@ requires.
 
 ## 9. Not done yet
 
-- **Test scoring** (notebook section 3), after the near-duplicate check is added.
+- **Test scoring** (notebook section 3), after the near-duplicate check and
+  the exact success criterion are added.
 - Evaluating the test data **without the 11 judgments that have a
   near-duplicate in training**, as the report plans (section 2, "Series" row).
 - Results for SAB cases and per court (step 5 of the plan).
 - The report: step 3 text, the 2008 training window, the rule learnt on 2008+,
-  the line between metadata and text, and `docs/plan.md`.
+  the refit on 2008–2018, the line between metadata and text, judges as
+  allowed inputs (sections 2 and 8, Annex A, and `docs/decisions.md`), and
+  `docs/plan.md`.
 
 ## 10. Decisions taken before the test run
 

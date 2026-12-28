@@ -70,7 +70,15 @@ GROUPS: dict[str, dict[str, list[str]]] = {
         "numeric": ["wsa_log_days_in_court", "wsa_log_reasons_chars", "wsa_log_sentence_chars"]
     },
     "year": {"numeric": ["wsa_year"]},
+    # Optional, off unless asked for (``include=("judges",)``), so the models
+    # with and without the panel can be compared. Rating judges is not a goal.
+    "judges": {
+        "categorical": ["wsa_judge_rapporteur", "wsa_presiding_judge"],
+        "multi": ["wsa_panel"],
+    },
 }
+OPTIONAL_GROUPS = ("judges",)
+JUDGE_COLUMNS = ("wsa_judge_rapporteur", "wsa_presiding_judge", "wsa_panel")
 KINDS = ["backoff", "categorical", "multi", "numeric", "flags"]
 
 # Variants compared on the validation data: name -> groups left out.
@@ -118,6 +126,26 @@ def normalise_law(law: str | None) -> str | None:
         return None
     name = _CONSOLIDATED.sub("", law.strip())
     return _PUNCT.sub(" ", name).strip().lower() or None
+
+
+_HYPHEN = re.compile(r"\s*-\s*")
+_SPACES = re.compile(r"\s+")
+
+
+def normalise_judge(name: object) -> str | None:
+    """A judge's name without stray dots, spaces around hyphens or case differences.
+
+    ``Anna Juszczyk - Wiśniewska`` and ``anna juszczyk-wiśniewska`` both become
+    ``anna juszczyk-wiśniewska``; ``Krystyna Józefczyk.`` loses its dot.
+    """
+    if not isinstance(name, str):
+        return None
+    name = _HYPHEN.sub("-", name.strip().rstrip(".").strip())
+    return _SPACES.sub(" ", name).lower() or None
+
+
+def _panel(judges: object) -> list[str]:
+    return sorted({n for n in map(normalise_judge, _as_list(judges)) if n})
 
 
 def _as_list(value: object) -> list:
@@ -170,6 +198,8 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
         "wsa_repertory",
         "wsa_challenged_authority",
         "wsa_judges",
+        "wsa_judge_rapporteur",
+        "wsa_presiding_judge",
         "wsa_has_dissent",
         "wsa_has_thesis",
         "wsa_keywords",
@@ -205,6 +235,9 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     out["wsa_log_reasons_chars"] = np.log1p(df["wsa_reasons_chars"].astype(float))
     out["wsa_log_sentence_chars"] = np.log1p(df["wsa_sentence_chars"].astype(float))
     out["wsa_year"] = df["wsa_year"].astype(float)
+    for col in ("wsa_judge_rapporteur", "wsa_presiding_judge"):
+        out[col] = _category(df[col].map(normalise_judge))
+    out["wsa_panel"] = df["wsa_judges"].map(_panel)
     return out
 
 
@@ -282,30 +315,44 @@ def _column(X: pd.Series | pd.DataFrame) -> pd.Series:
     return X.iloc[:, 0] if isinstance(X, pd.DataFrame) else X
 
 
-def columns(exclude: Iterable[str] = ()) -> dict[str, list[str]]:
-    """Input columns by kind, for all groups except ``exclude``."""
-    unknown = set(exclude) - set(GROUPS)
+def columns(exclude: Iterable[str] = (), include: Iterable[str] = ()) -> dict[str, list[str]]:
+    """Input columns by kind: the default groups except ``exclude``, plus optional ``include``."""
+    unknown = (set(exclude) | set(include)) - set(GROUPS)
     if unknown:
         raise ValueError(f"unknown input groups: {sorted(unknown)}")
     out: dict[str, list[str]] = {kind: [] for kind in KINDS}
     for name, group in GROUPS.items():
-        if name not in exclude:
+        wanted = name in include if name in OPTIONAL_GROUPS else name not in exclude
+        if wanted:
             for kind in KINDS:
                 out[kind] += group.get(kind, [])
     return out
 
 
 def build_pipeline(
-    C: float = 1.0, exclude: Iterable[str] = (), min_count: int = MIN_COUNT
+    C: float = 1.0,
+    exclude: Iterable[str] = (),
+    min_count: int = MIN_COUNT,
+    include: Iterable[str] = (),
+    judge_min_count: int | None = None,
 ) -> Pipeline:
-    """Encoder and L2-regularised logistic regression for the given input groups."""
-    cols = columns(exclude)
+    """Encoder and L2-regularised logistic regression for the given input groups.
+
+    ``judge_min_count`` is the threshold for judges' names (default ``min_count``).
+    """
+    cols = columns(exclude, include)
     transformers: list[tuple] = []
 
-    def onehot() -> OneHotEncoder:
+    def onehot(n: int = min_count) -> OneHotEncoder:
         return OneHotEncoder(
-            handle_unknown="infrequent_if_exist", min_frequency=min_count, sparse_output=True
+            handle_unknown="infrequent_if_exist", min_frequency=n, sparse_output=True
         )
+
+    judge_n = min_count if judge_min_count is None else judge_min_count
+    judges = [c for c in cols["categorical"] if c in JUDGE_COLUMNS]
+    cols["categorical"] = [c for c in cols["categorical"] if c not in JUDGE_COLUMNS]
+    if judges:
+        transformers.append(("judges", onehot(judge_n), judges))
 
     if cols["backoff"]:
         backoff = make_pipeline(BackOff(min_count), onehot())
@@ -313,7 +360,8 @@ def build_pipeline(
     if cols["categorical"]:
         transformers.append(("categorical", onehot(), cols["categorical"]))
     for col in cols["multi"]:
-        transformers.append((col, MultiHot(min_count), col))
+        n = judge_n if col in JUDGE_COLUMNS else min_count
+        transformers.append((col, MultiHot(n), col))
     if cols["numeric"]:
         numeric = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
         transformers.append(("numeric", numeric, cols["numeric"]))
@@ -388,14 +436,100 @@ def group_importance(
 
     full = auc(())
     rows = []
-    for group in GROUPS:
+    default = [g for g in GROUPS if g not in OPTIONAL_GROUPS]
+    for group in default:
         without = auc((group,))
-        alone = auc(tuple(g for g in GROUPS if g != group))
+        alone = auc(tuple(g for g in default if g != group))
         rows.append(
             {"group": group, "auc_without": without, "auc_lost": full - without, "auc_alone": alone}
         )
     table = pd.DataFrame(rows).set_index("group").sort_values("auc_lost", ascending=False)
     table.attrs["auc_full"] = full
+    return table
+
+
+def rolling_check(
+    df: pd.DataFrame,
+    X: pd.DataFrame,
+    variants: dict[str, dict],
+    years: Sequence[int] = (2016, 2017, 2018),
+    start: int = 2008,
+    Cs: Sequence[float] = (0.01, 0.03, 0.1),
+) -> pd.DataFrame:
+    """Validation AUC of each variant per year, trained on ``start`` to the year before.
+
+    ``variants`` maps a name to keyword arguments of ``build_pipeline``
+    (``exclude``, ``include``). Each fold also scores the rule learnt on the
+    same years. Only years before the test period may be given.
+    """
+    from nsa_cassation import evaluation
+
+    assert max(years) <= 2018, "folds must not reach the test period"
+    y = df["label"].to_numpy()
+    year = df["wsa_year"].to_numpy()
+    rows = []
+    for valid_year in years:
+        fit = (year >= start) & (year < valid_year)
+        valid = year == valid_year
+        rule = evaluation.rule_predictions(df[fit], df[valid])
+        rule_auc = evaluation.scores(y[valid], rule)["auc"]
+        for name, kwargs in variants.items():
+            for C in Cs:
+                model = build_pipeline(C=C, **kwargs).fit(X[fit], y[fit])
+                p = model.predict_proba(X[valid])[:, 1]
+                auc = evaluation.scores(y[valid], p)["auc"]
+                rows.append(
+                    {
+                        "year": valid_year,
+                        "variant": name,
+                        "C": C,
+                        "auc": auc,
+                        "auc_rule": rule_auc,
+                        "train_rows": int(fit.sum()),
+                        "valid_rows": int(valid.sum()),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def recency_check(
+    df: pd.DataFrame,
+    X: pd.DataFrame,
+    C: float,
+    years: Sequence[int] = (2016, 2017, 2018),
+    start: int = 2008,
+) -> pd.DataFrame:
+    """AUC on each year, trained up to one year before it or two: does the latest year help?
+
+    Mimics fitting the final model on training plus validation: for target year
+    ``Y``, ``last_year`` trains on ``start`` to ``Y - 1`` and ``year_before`` on
+    ``start`` to ``Y - 2``. The rule is learnt from the same years.
+    """
+    from nsa_cassation import evaluation
+
+    assert max(years) <= 2018, "folds must not reach the test period"
+    y = df["label"].to_numpy()
+    year = df["wsa_year"].to_numpy()
+    rows = []
+    for target in years:
+        valid = year == target
+        for name, end in (("year_before", target - 2), ("last_year", target - 1)):
+            fit = (year >= start) & (year <= end)
+            model = build_pipeline(C=C).fit(X[fit], y[fit])
+            auc = evaluation.scores(y[valid], model.predict_proba(X[valid])[:, 1])["auc"]
+            rule = evaluation.rule_predictions(df[fit], df[valid])
+            rows.append(
+                {
+                    "year": target,
+                    "trained_to": end,
+                    "training": name,
+                    "train_rows": int(fit.sum()),
+                    "auc": auc,
+                    "auc_rule": evaluation.scores(y[valid], rule)["auc"],
+                }
+            )
+    table = pd.DataFrame(rows)
+    table["gain_over_rule"] = table["auc"] - table["auc_rule"]
     return table
 
 

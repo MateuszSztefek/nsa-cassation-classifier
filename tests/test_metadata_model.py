@@ -20,6 +20,8 @@ def model_frame(n: int = 120) -> pd.DataFrame:
             "wsa_repertory": "SA",
             "wsa_challenged_authority": rng.choice(["Wojewoda", "Minister Finansów"], n),
             "wsa_judges": [["A", "B", "C"]] * n,
+            "wsa_judge_rapporteur": rng.choice(["A", "B."], n),
+            "wsa_presiding_judge": "C",
             "wsa_has_dissent": False,
             "wsa_has_thesis": [True] + [False] * (n - 1),
             "wsa_keywords": [["Podatki"], None] * (n // 2),
@@ -65,7 +67,8 @@ def test_features_read_only_wsa_columns():
     df = model_frame()
     assert all(c.startswith("wsa_") for c in df.columns.drop("label"))
     X = metadata.features(df.drop(columns="label"))
-    expected = {c for kinds in metadata.columns().values() for c in kinds}
+    cols = metadata.columns(include=metadata.OPTIONAL_GROUPS)
+    expected = {c for kinds in cols.values() for c in kinds}
     assert set(X.columns) == expected
 
 
@@ -140,7 +143,43 @@ def test_columns_drop_excluded_groups():
     assert "wsa_keywords" not in flat and "wsa_laws" not in flat
     assert "wsa_case_symbol" in flat
     with pytest.raises(ValueError):
-        metadata.columns(exclude=("judges",))
+        metadata.columns(exclude=("nonsense",))
+
+
+def test_judges_are_used_only_when_asked_for():
+    default = {c for kinds in metadata.columns().values() for c in kinds}
+    assert not default & set(metadata.JUDGE_COLUMNS)
+    judges = metadata.columns(include=("judges",))
+    assert set(metadata.JUDGE_COLUMNS) <= {c for kinds in judges.values() for c in kinds}
+
+
+def test_judges_get_their_own_threshold():
+    df = model_frame()
+    X, y = metadata.features(df), df["label"].to_numpy()
+
+    def judge_columns(**kwargs):
+        model = metadata.build_pipeline(min_count=5, include=("judges",), **kwargs).fit(X, y)
+        names = model.named_steps["encode"].get_feature_names_out()
+        return [n for n in names if "judge" in n or "wsa_panel" in n]
+
+    # Rapporteurs A and B appear about 60 times each, the panel names 120 times.
+    assert len(judge_columns(judge_min_count=100)) < len(judge_columns(judge_min_count=10))
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Anna Juszczyk - Wiśniewska", "anna juszczyk-wiśniewska"),
+        ("Anna Juszczyk-Wiśniewska", "anna juszczyk-wiśniewska"),
+        ("Krystyna Józefczyk.", "krystyna józefczyk"),
+        ("  Jan   Kowalski ", "jan kowalski"),
+        (None, None),
+        (float("nan"), None),
+        (".", None),
+    ],
+)
+def test_normalise_judge(name, expected):
+    assert metadata.normalise_judge(name) == expected
 
 
 def test_pipeline_fits_and_predicts_probabilities():
@@ -181,7 +220,7 @@ def test_group_importance_has_one_row_per_group():
     df = model_frame()
     X, y = metadata.features(df), df["label"].to_numpy()
     table = metadata.group_importance(X[:80], y[:80], X[80:], y[80:], C=1.0)
-    assert set(table.index) == set(metadata.GROUPS)
+    assert set(table.index) == set(metadata.GROUPS) - set(metadata.OPTIONAL_GROUPS)
     assert np.allclose(table.attrs["auc_full"] - table["auc_without"], table["auc_lost"])
 
 
@@ -232,3 +271,15 @@ def test_associations_detect_nesting_and_independence():
     assert nested["u_a_given_b"] == pytest.approx(0.5)
     assert table.loc[("code", "noise"), "cramers_v"] == pytest.approx(0.0, abs=0.01)
     assert table.loc[("symbol", "noise"), "u_a_given_b"] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_recency_check_trains_up_to_one_or_two_years_before():
+    df = model_frame(400)
+    X = metadata.features(df)
+    table = metadata.recency_check(df, X, C=1.0, years=(2016, 2017), start=2010)
+    assert len(table) == 4
+    row = table.set_index(["year", "training"]).loc[(2017, "year_before")]
+    assert row["trained_to"] == 2015
+    assert row["train_rows"] == int(((df["wsa_year"] >= 2010) & (df["wsa_year"] <= 2015)).sum())
+    with pytest.raises(AssertionError):
+        metadata.recency_check(df, X, C=1.0, years=(2019,))
