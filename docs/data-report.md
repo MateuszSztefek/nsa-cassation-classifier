@@ -1,6 +1,6 @@
 # Predicting cassation appeals from first-instance judgments
 
-*Data, research design and results report*
+*Data and research design report*
 
 All numbers in this report refer to frozen dataset version
 `nsa-cassation-bd624ca242b2`. Tables between `BEGIN table` and `END table`
