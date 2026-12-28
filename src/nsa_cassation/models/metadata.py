@@ -4,7 +4,8 @@ Step 3 of the analysis plan (section 2 of the report). Inputs are the WSA
 ruling, the subject of the case, court, repertory, challenged authority, panel
 size, a dissenting opinion, whether there is a headnote, keywords, cited
 statutes, lengths, time in court and year, all derived from ``wsa_*`` columns.
-Judges and ``nsa_*`` columns (including ``nsa_chamber``) are not used.
+Judges' names are an optional group (``include=("judges",)``), off by default.
+``nsa_*`` columns (including ``nsa_chamber``) are never used.
 
 Typical use::
 

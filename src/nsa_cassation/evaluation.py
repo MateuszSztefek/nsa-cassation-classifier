@@ -188,6 +188,19 @@ class Recalibrator:
         return self.model.predict_proba(self._logit(p))[:, 1]
 
 
+def recalibrate_refit(
+    p_valid_before: np.ndarray, y_valid: np.ndarray, p_new_refit: np.ndarray
+) -> np.ndarray:
+    """Predictions of a model refitted on the validation years, recalibrated as before.
+
+    A model refitted on training plus validation data has seen the validation
+    labels, so its correction cannot be learnt there. The correction is learnt
+    from the validation predictions ``p_valid_before`` of the same model fitted
+    without them, and applied to the refit's predictions ``p_new_refit``.
+    """
+    return Recalibrator().fit(p_valid_before, y_valid).transform(p_new_refit)
+
+
 def rule_predictions(train: pd.DataFrame, df: pd.DataFrame, min_n: int = 100) -> np.ndarray:
     """Predictions of the lookup-rule baseline (``eda.baseline_rule``) for the rows of ``df``.
 

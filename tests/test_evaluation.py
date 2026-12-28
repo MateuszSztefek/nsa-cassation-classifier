@@ -81,6 +81,18 @@ def test_recalibrator_keeps_order_and_fixes_the_mean():
     assert fixed.mean() == pytest.approx(y.mean(), abs=0.01)
 
 
+def test_recalibrate_refit_learns_on_the_earlier_fit():
+    rng = np.random.default_rng(5)
+    p_before = rng.uniform(0.2, 0.6, 2000)
+    y = (rng.random(2000) < p_before / 2).astype(int)
+    p_refit = rng.uniform(0.2, 0.6, 500)
+    expected = evaluation.Recalibrator().fit(p_before, y).transform(p_refit)
+    fixed = evaluation.recalibrate_refit(p_before, y, p_refit)
+    np.testing.assert_array_equal(fixed, expected)
+    assert len(fixed) == len(p_refit)
+    assert fixed.mean() < p_refit.mean()  # the earlier fit over-predicted by half
+
+
 def rule_frame() -> pd.DataFrame:
     rows = (
         [("611", True, 0)] * 90
