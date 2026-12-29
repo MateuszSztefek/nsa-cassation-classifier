@@ -159,11 +159,23 @@ def case_code(case_type: Iterable[str] | None) -> str | None:
     return match.group() if match else None
 
 
+# Verbs of a ruling that upholds a complaint at least in part: annulment, a
+# finding of nullity, inaction or delay, an order to act, a complaint allowed.
+_UPHELD = re.compile(r"(?<![a-ząćęłńóśźż])(uchylono|stwierdzono|zobowiązano|uwzględniono)\b")
+
+
 def complaint_dismissed(wsa_decision: str | None) -> bool | None:
-    """True if the WSA dismissed the complaint, False if it ruled otherwise."""
+    """True if the WSA dismissed the complaint, False if it ruled otherwise.
+
+    True needs the ruling to start with a dismissal and no part of it to uphold
+    the complaint, so "Oddalono skargę w części | Uchylono decyzję w części" is
+    False whatever the order of the parts. Side orders (costs, rejecting a
+    co-complainant's complaint, refusing a stay) leave a dismissal True.
+    """
     if not isinstance(wsa_decision, str) or not wsa_decision.strip():
         return None
-    return wsa_decision.lstrip("* ").lower().startswith("oddalono skarg")
+    text = wsa_decision.lstrip("* ").lower()
+    return text.startswith("oddalono skarg") and not _UPHELD.search(text)
 
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:

@@ -135,10 +135,12 @@ until confirmed to be determinable at filing, the *NSA chamber*.
    repertory, challenged authority, panel size, keywords, cited provisions,
    lengths and durations. Judge identifiers (`wsa_judges`,
    `wsa_presiding_judge`, `wsa_judge_rapporteur`) are known on judgment day
-   (hence marked `input` in Annex A) but excluded from modelling so models do
-   not overfit individual judges or invite judge rankings (section 8). Because
-   `wsa_keywords` and `wsa_legal_bases` could still be edited after judgment
-   day, a refit excluding both fields is required before final results.
+   and may be used as inputs (Annex A). Rating or ranking judges is not a goal
+   (section 8), so coefficients of individual judges are not reported as
+   findings. The leakage checks found no sign that any WSA field is completed
+   after the appeal (Threats and checks, below). Results are also reported for
+   the model without `wsa_keywords` and `wsa_legal_bases`, to show how much
+   these two inputs add.
 4. **Text model.** Logistic regression on word frequencies (TF-IDF) of the judgment,
    alone and with the metadata. A Polish language model is an extension if time allows;
    it reads only the first pages of a long text.
@@ -176,7 +178,7 @@ margin decides whether the text adds to the metadata.
 
 | Threat | Why it matters | Check |
 | --- | --- | --- |
-| Leakage | Keywords or cited provisions may be added to a record after NSA rules; a text may mention the NSA judgment | **Done:** keywords and cited provisions are filled equally often for granted and dismissed appeals (95.3% and 96.3%), and match the NSA judgment's keywords about equally often (52% and 54%); 88 old training texts carry a note added after the appeal, which the dataset keeps and `eda.strip_nsa_note` removes before modelling (section 6). **Required before final results:** refit without `wsa_keywords` and `wsa_legal_bases` (equal fill rates do not rule out post-appeal edits) |
+| Leakage | An input completed after NSA rules, or a text that mentions the NSA judgment, would give the outcome away | **Done, no leak found in the inputs:** in 2008–2019 every WSA field is filled about equally often for granted and dismissed appeals; the largest gap is 1.0 point, for keywords and cited provisions (95.3% and 96.3%), and the headnote is present in 0.7% and 0.6% (`results/leak-fill-rates.csv`). Keywords match the NSA judgment's about equally often (52% and 54%), and the articles NSA applies when deciding an appeal (p.p.s.a. 184–189) appear in at most 24 of about 185,000 records. A dissenting opinion is more common among granted appeals (0.50% and 0.20%); it is part of the WSA judgment. The only text added after the appeal is a note in 88 old training operative parts, which the dataset keeps and `eda.strip_nsa_note` removes before modelling (section 6). Model results are also reported without keywords and cited provisions, to show what they add |
 | Series of near-identical cases | A model may recognise a series instead of learning something general | **Done:** 23% of rows belong to near-identical series, 92% of them from one court within three months; only 11 test judgments have a near-duplicate in the training data (section 6). **Planned:** evaluate without them; confidence intervals resample whole court-months |
 | Drift | The success rate falls from 22.9% (training) to 19.4% (test) | Calibration on the test data; results per half-year |
 | Selection | Only appeals decided on the merits are in the data | Results are stated for that population (sections 4, 8) |
@@ -668,9 +670,9 @@ One row of the dataset is a WSA judgment whose cassation appeal NSA decided on
 the merits.
 
 - *Role:* whether a variable is known on judgment day and permitted as a model
-  input (`input`; individual judge names are excluded from default modelling,
-  section 2), describes the appeal ruling (`outcome`) or assigns the row to a
-  temporal partition (`split`).
+  input (`input`; this includes judge names, which models may use but whose
+  coefficients are not reported as findings, section 2), describes the appeal
+  ruling (`outcome`) or assigns the row to a temporal partition (`split`).
 - *Source field:* the source column the variable is taken or derived from (WSA
   record for `wsa_*`; NSA record for `nsa_*` and `label`).
 - *Missing:* counts empty strings and empty lists as missing.

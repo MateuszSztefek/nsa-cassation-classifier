@@ -197,18 +197,50 @@ final) and `related_docket_numbers` (which points to the NSA judgment).
 appeal, such as "W dniu 16 grudnia 2005r NSA uchylił wyrok do ponownego
 rozpoznania" or "ORZECZENIE STAŁO SIĘ PRAWOMOCNE W DNIU …".
 The dataset keeps the source text unchanged; `eda.strip_nsa_note` removes the
-note and must be applied to `wsa_sentence` before modelling. Keywords and cited
-provisions were checked as well and show no leak: in 2008–2019 they are filled
-for 95.3% of granted and 96.3% of dismissed appeals, and the keywords match
-those of the NSA judgment about equally often (52% and 54%). Counts:
+note and must be applied to `wsa_sentence` before modelling.
+
+**No other field shows a leak.** In 2008–2019 every WSA field is filled about
+equally often for granted and dismissed appeals. The largest gap is 1.0 point,
+for keywords and cited provisions (95.3% and 96.3%). The headnote is present in
+0.7% and 0.6%, the judge rapporteur in 99.0% and 99.4%. A dissenting opinion is
+more common among granted appeals (0.50% and 0.20%), but it is part of the WSA
+judgment. The keywords match those of the NSA judgment about equally often (52%
+and 54%), and the articles NSA applies when deciding an appeal (p.p.s.a.
+184–189) appear in at most 24 of about 185,000 records. So keywords, cited provisions
+and the headnote are inputs like any other `wsa_*` field. Counts:
 `notebooks/04_leak_checks.ipynb`, `results/leak-notes.csv`,
-`results/leak-keywords.csv`.
+`results/leak-keywords.csv`, `results/leak-fill-rates.csv`;
+`results/model-metadata-ppsa-articles.csv`.
 
 **Worth knowing.** `wsa_decision`, what the WSA itself ruled, is a strong input:
 over all binary-labelled rows, the appeal is granted in 17.1% of cases where the
 WSA dismissed the complaint and in 32.2% where it ruled otherwise (17.2% and
 34.4% without the `recent` rows, as in the report). It says indirectly who appeals, the
 complainant or the authority.
+
+**How "complaint dismissed" is read from `wsa_decision`.** `eda.complaint_dismissed`
+is True when the ruling starts with "oddalono skarg…" (ignoring a leading `*` and
+case) and no part of it upholds the complaint (uchylono, stwierdzono, zobowiązano,
+uwzględniono). Side orders such as lawyer's fees, rejecting a co-complainant's
+complaint or refusing a stay keep it True. Until December 2026 only the first part
+counted, so a partial outcome was True or False depending on which part came
+first; the change sets 24 of 218,982 rulings to False (22 in `train`, 1 each in
+`validation` and `test`) and leaves the shares above unchanged at one decimal.
+One of the 24 is debatable: "oddalono skargę | uchylono postanowienie organu w
+przedmiocie wstrzymania wykonania" annuls only an order on a stay. False also
+covers procedural outcomes (59 discontinued, 13 rejected in 2008–2017 training),
+which are too few to separate. `nsa-report` must be rerun after this change.
+
+**Judge names are allowed as inputs.** `wsa_judges`, `wsa_presiding_judge` and
+`wsa_judge_rapporteur` are known on judgment day, so they are `input` columns like
+any other `wsa_*` field. The project does not set out to rate or rank judges, and
+coefficients for individual judges are not reported as findings, but a model may
+use the names. The metadata model tested them (rapporteur, presiding judge and all
+names on the panel, each judge with at least 10, 20 or 50 training cases) on three
+validation years, 2016–2018. At its best penalty the model gained about 0.001 AUC
+from them (none in 2017), short of the 0.003 set in advance, and lost 0.003–0.005
+with a lighter penalty, so the final metadata model leaves them out. Numbers:
+`docs/metadata-model.md` (section 6, "Judges"), `results/model-metadata-judges.csv`.
 
 **Open.** `nsa_chamber` follows from the subject of the case and is known when
 the appeal is filed, so it could arguably be an input. It is on the `nsa_` side

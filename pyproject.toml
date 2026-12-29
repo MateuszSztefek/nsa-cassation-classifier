@@ -9,6 +9,7 @@ dependencies = [
     "huggingface-hub>=0.26",
     "pandas>=2.2",
     "pyarrow>=17",
+    "scikit-learn>=1.10",
 ]
 
 [project.scripts]
