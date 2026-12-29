@@ -225,7 +225,6 @@ indexed.
 | constant | 0.500 | – | 0.194 | 0.1565 |
 | rule | 0.589 (0.572–0.607) | – | 0.245 | 0.1535 |
 | **metadata model** | **0.606 (0.590–0.623)** | **+0.017 (+0.009 to +0.024)** | 0.256 | 0.1534 |
-| without keywords and cited provisions | 0.602 (0.586–0.619) | +0.013 (+0.005 to +0.020) | 0.256 | 0.1536 |
 
 By group (AUC of the model and the rule, and the gain):
 
@@ -254,8 +253,11 @@ What this says:
 4. **Later test data did not score worse.** 2020-H1 is higher than 2019-H1
    for both models, against the expectation in section 6 ("Training on the
    latest year").
-5. **Keywords and cited provisions add 0.004 AUC on test** (0.0005 on
-   validation). Small, and within the noise of either period.
+5. **Keywords and cited provisions add little.** A side check, the model
+   refitted without them, scores 0.602 on test (gain over the rule +0.013,
+   +0.005 to +0.020), so they add 0.004 AUC on test and 0.0005 on validation:
+   small, and within the noise of either period
+   (`results/model-metadata-test.csv`).
 6. **Series of near-identical cases do not drive the result.** 79 test
    judgments have a near-duplicate in the 2008–2018 training rows (10 of them
    in the 2008–2017 training split; the report's count of 11 was over all
@@ -514,8 +516,8 @@ included, are regular inputs:
    by outcome because they repeat the WSA ruling, which is known on judgment
    day and is an input anyway.
 
-The model without keywords and cited provisions is reported alongside the
-main one to show what these two inputs add, not as a leak check: 0.0005 AUC
+The model without keywords and cited provisions is a side check of what
+these two inputs add, not a leak check: 0.0005 AUC
 on validation and 0.004 on test (section 5).
 
 ## 8. Deviations from the plan
